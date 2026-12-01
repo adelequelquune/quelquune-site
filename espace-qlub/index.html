@@ -12,8 +12,8 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="img/q-brun.png">
 <link rel="preload" href="/fonts/inter-regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="/fonts/interdisplay-semibold.woff" as="font" type="font/woff" crossorigin>
-<style>@font-face{font-family:"Inter";src:url(/fonts/inter-regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Inter";src:url(/fonts/inter-medium.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:"Inter";src:url(/fonts/inter-semibold.woff) format("woff");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:"Inter";src:url(/fonts/inter-bold.woff) format("woff");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Inter Display";src:url(/fonts/interdisplay-regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Inter Display";src:url(/fonts/interdisplay-medium.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:"Inter Display";src:url(/fonts/interdisplay-semibold.woff) format("woff");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:"Inter Display";src:url(/fonts/interdisplay-bold.woff) format("woff");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Inter Display";src:url(/fonts/interdisplay-italic.woff) format("woff");font-weight:400;font-style:italic;font-display:swap}
+<link rel="preload" href="/fonts/gelasio-700.woff" as="font" type="font/woff" crossorigin>
+<style>@font-face{font-family:"Inter";src:url(/fonts/inter-regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Inter";src:url(/fonts/inter-medium.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:"Inter";src:url(/fonts/inter-semibold.woff) format("woff");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:"Inter";src:url(/fonts/inter-bold.woff) format("woff");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Gelasio";src:url(/fonts/gelasio-500.woff) format("woff");font-weight:400 500;font-style:normal;font-display:swap}@font-face{font-family:"Gelasio";src:url(/fonts/gelasio-600.woff) format("woff");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:"Gelasio";src:url(/fonts/gelasio-700.woff) format("woff");font-weight:700 900;font-style:normal;font-display:swap}@font-face{font-family:"Gelasio";src:url(/fonts/gelasio-italic-500.woff) format("woff");font-weight:400 600;font-style:italic;font-display:swap}
 
 </style>
 <style>
@@ -24,7 +24,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Inter",system-ui,sans-serif}
 body::after{display:none;content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .12 0 0 0 0 .08 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-h1,h2,h3{font-family:"Inter Display",system-ui,sans-serif;font-weight:500;margin:0;letter-spacing:-.01em;line-height:1.12}
+h1,h2,h3{font-family:"Gelasio",Georgia,serif;font-weight:500;margin:0;letter-spacing:-.01em;line-height:1.12}
 h1{font-size:clamp(34px,4.4vw,54px);letter-spacing:-.03em}
 h2{font-size:clamp(24px,2.4vw,30px)}
 h3{font-size:19px}
@@ -37,7 +37,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:16px;height:72px}
 .top img{height:38px;width:auto}
-.top .t{font-family:"Inter Display",system-ui,sans-serif;font-size:19px}
+.top .t{font-family:"Gelasio",Georgia,serif;font-size:19px}
 .top .sp{flex:1}
 .who{display:flex;align-items:center;gap:10px;font-size:14.5px}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--cocoa);color:var(--paper);font-weight:600;font-size:14px;flex:none}
@@ -78,18 +78,18 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--cocoa);outline-o
 /* héros incubée */
 .hello{display:flex;flex-direction:column;gap:14px;justify-content:center}
 .lvl{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px 6px 6px;font-size:14px;width:max-content}
-.lvl b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f0dcb6;color:var(--ink);font-family:"Inter Display",system-ui,sans-serif}
+.lvl b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f0dcb6;color:var(--ink);font-family:"Gelasio",Georgia,serif}
 .xpbar{height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
 .xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e6c9a4,#f8ead2);border-radius:999px;transition:width 1.2s var(--ease)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
-.stat strong{display:block;font:600 34px/1 "Inter Display",system-ui,sans-serif;color:var(--cocoa)}
+.stat strong{display:block;font:600 34px/1 "Gelasio",Georgia,serif;color:var(--cocoa)}
 .stat span{font-size:13.5px;color:var(--soft)}
 .ringwrap{display:flex;align-items:center;gap:18px}
 .ring{width:118px;height:118px;flex:none}
 .ring circle{fill:none;stroke-width:10}
 .ring .bgc{stroke:var(--line)}.ring .fgc{stroke:var(--cocoa);stroke-linecap:round;transition:stroke-dashoffset 1.4s var(--ease);transform:rotate(-90deg);transform-origin:50% 50%}
-.ring text{font:600 24px "Inter Display",system-ui,sans-serif;fill:var(--ink)}
+.ring text{font:600 24px "Gelasio",Georgia,serif;fill:var(--ink)}
 /* parcours */
 .path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}
 .st{position:relative;padding:18px 16px 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
@@ -116,7 +116,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--cocoa);outline-o
 .tag.warn{background:#f6e2c4;color:#7a4a12}.tag.ok{background:#e1ead9;color:#3f6339}
 .mtg{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fffaf2}
 .date{width:64px;height:64px;border-radius:8px;background:var(--cocoa);color:var(--paper);display:grid;place-items:center;text-align:center;line-height:1.05}
-.date b{font:600 24px "Inter Display",system-ui,sans-serif;display:block}.date small{font-size:11.5px;text-transform:lowercase}
+.date b{font:600 24px "Gelasio",Georgia,serif;display:block}.date small{font-size:11.5px;text-transform:lowercase}
 .mtg.past .date{background:var(--sand);color:var(--ink)}
 @media(max-width:560px){.mtg{grid-template-columns:56px minmax(0,1fr)}.mtg .act{grid-column:1/-1}.date{width:56px;height:56px}}
 .jr{padding:16px;border:1px solid var(--line);border-radius:8px;background:#fffaf2}
@@ -185,10 +185,10 @@ footer{margin-top:56px;padding:28px 0;border-top:1px solid var(--line);font-size
 main{padding-bottom:80px}
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:center}
 .bigd{width:112px;height:120px;border-radius:12px;background:#f0dcb6;color:var(--ink);display:grid;place-items:center;text-align:center;line-height:1}
-.bigd b{font:600 50px "Inter Display",system-ui,sans-serif;display:block}.bigd small{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.bigd b{font:600 50px "Gelasio",Georgia,serif;display:block}.bigd small{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 @media(max-width:620px){.hero{grid-template-columns:minmax(0,1fr)}.bigd{width:92px;height:96px}.bigd b{font-size:40px}}
 .kicker{font-size:13px;font-weight:600;color:#f0dcb6;letter-spacing:.04em}
-.cd{display:flex;gap:10px;flex-wrap:wrap}.cd span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;font-size:13px}.cd b{font:600 20px "Inter Display",system-ui,sans-serif;margin-right:4px}
+.cd{display:flex;gap:10px;flex-wrap:wrap}.cd span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;font-size:13px}.cd b{font:600 20px "Gelasio",Georgia,serif;margin-right:4px}
 .must{background:#fff7e6;color:var(--ink);border:2px solid #e2a43b;border-radius:10px;padding:16px 18px;display:grid;gap:8px}
 .must b.t{font-size:15.5px}
 .must a.go{display:inline-flex;width:max-content;background:#e2a43b;color:#2e1f14;font-weight:700;padding:10px 18px;border-radius:999px;text-decoration:none}
@@ -204,7 +204,7 @@ main{padding-bottom:80px}
 .lbl{font-size:12px;font-weight:600;color:var(--toffee);text-transform:uppercase;letter-spacing:.05em}
 .news{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
 .nw{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fffaf2}
-.nw .img{aspect-ratio:16/8;background:var(--cocoa);display:grid;place-items:center;color:#f0dcb6;font:600 22px "Inter Display",system-ui,sans-serif;position:relative;overflow:hidden}
+.nw .img{aspect-ratio:16/8;background:var(--cocoa);display:grid;place-items:center;color:#f0dcb6;font:600 22px "Gelasio",Georgia,serif;position:relative;overflow:hidden}
 .nw .img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 .nw .bd{display:grid;gap:8px;padding:16px;align-content:start}
 .nw h3{font-size:18px;line-height:1.25}
@@ -266,7 +266,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",system-u
 .glist{display:grid;gap:12px}.gitem{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 20px}
 .gship{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gship input{width:220px;padding:9px 12px;font-size:15px}
 
-/* Typo Inter (déc. 2026) */h1,h2,h3{font-weight:600;letter-spacing:-.035em}h1{letter-spacing:-.04em;line-height:1}h2{line-height:1.06}body{font-feature-settings:"cv11" 1,"ss03" 1}
+/* Typo Gelasio + Inter (déc. 2026) */h1,h2,h3{font-weight:700;letter-spacing:-.012em}h1{letter-spacing:-.018em;line-height:1.04}h2{line-height:1.1}body{font-feature-settings:"cv11" 1,"ss03" 1}
 </style>
 </head>
 <body>
