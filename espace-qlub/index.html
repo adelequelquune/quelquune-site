@@ -15,6 +15,16 @@
 <link rel="preload" href="/fonts/gelasio-700.woff" as="font" type="font/woff" crossorigin>
 <style>@font-face{font-family:"Manrope";src:url(/fonts/manrope-400.woff) format("woff");font-weight:300 400;font-style:normal;font-display:swap}@font-face{font-family:"Manrope";src:url(/fonts/manrope-500.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:"Manrope";src:url(/fonts/manrope-600.woff) format("woff");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:"Manrope";src:url(/fonts/manrope-700.woff) format("woff");font-weight:700 900;font-style:normal;font-display:swap}@font-face{font-family:"Gelasio";src:url(/fonts/gelasio-500.woff) format("woff");font-weight:300 500;font-style:normal;font-display:swap}@font-face{font-family:"Gelasio";src:url(/fonts/gelasio-600.woff) format("woff");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:"Gelasio";src:url(/fonts/gelasio-700.woff) format("woff");font-weight:700 900;font-style:normal;font-display:swap}@font-face{font-family:"Gelasio";src:url(/fonts/gelasio-italic-500.woff) format("woff");font-weight:300 700;font-style:italic;font-display:swap}
 
+.mcard.ig{justify-items:center;text-align:center;align-content:start}
+.igp{flex-direction:column;gap:8px!important;text-align:center}
+.igp .av{box-shadow:0 0 0 3px #FCFBF7,0 0 0 5px #CFAE85;margin:4px 0 4px}
+.igp b{font-size:17px}
+.mcard.ig .chips{justify-content:center}
+.mcard.ig .clamp{width:100%;text-align:left;max-height:7.4em;overflow:hidden;position:relative;display:grid;gap:8px}
+.mcard.ig .clamp.cut:not(.open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.2em;background:linear-gradient(rgba(252,251,247,0),#FCFBF7)}
+.mcard.ig .clamp.open{max-height:none}
+.mcard.ig .more{justify-self:start}
+.mcard.ig .row{justify-content:center}
 </style>
 <style>
 
@@ -428,10 +438,14 @@ async function events(){EV=await rpc('qlub_events');const now=new Date();if(!CAL
 
 /* ===== membres ===== */
 function friendBtn(m){const f=m.friend;return f==='friends'?`<button class="btn light sm" data-fr="${esc(m.id)}" data-a="remove" title="Retirer de mes amies">Amies ✓</button>`:f==='sent'?`<button class="btn light sm" data-fr="${esc(m.id)}" data-a="cancel">Demande envoyée</button>`:f==='received'?`<button class="btn sm" data-fr="${esc(m.id)}" data-a="accept">Accepter son invitation</button>`:`<button class="btn light sm" data-fr="${esc(m.id)}" data-a="request">+ Ajouter en amie</button>`}
-function memberCard(m){return `<div class="mcard"><button class="hd prof" data-prof="${esc(m.id)}" aria-label="Voir le profil de ${esc(m.full_name||m.first_name)}">${avH(m)}<div style="text-align:left"><b>${esc(m.full_name||m.first_name)}</b><div class="soft sm">${esc(m.city||'')}${m.km!=null&&!m.reason?` · <span class="km">${m.km<1?'moins d\'1':m.km} km</span>`:''}</div></div></button>
+function memberCard(m){const nm=esc(m.full_name||m.first_name);return `<div class="mcard ig"><button class="prof igp" data-prof="${esc(m.id)}" aria-label="Voir le profil de ${nm}">${avH(m,'width:104px;height:104px;font-size:30px')}<b>${nm}</b><span class="soft sm">${esc(m.city||'')}${m.km!=null&&!m.reason?` · <span class="km">${m.km<1?'moins d\'1':m.km} km</span>`:''}</span></button>
  ${m.sector?`<div class="chips"><span class="chip">${esc(m.sector)}</span></div>`:''}${m.reason?`<p class="sm why">${esc(m.reason)}</p>`:m.km!=null&&m.km<=30?`<p class="sm" style="font-weight:600;color:var(--ok)">Vous n'êtes pas loin ! Contactez-la pour en savoir plus sur elle.</p>`:''}
- ${m.skills?`<p class="sm"><span class="lbl">Compétences</span><br>${esc(m.skills)}</p>`:''}${m.needs?`<p class="sm"><span class="lbl">Besoins</span><br>${esc(m.needs)}</p>`:''}
+ ${m.skills||m.needs?`<div class="clamp">${m.skills?`<p class="sm"><span class="lbl">Compétences</span><br>${esc(m.skills)}</p>`:''}${m.needs?`<p class="sm"><span class="lbl">Besoins</span><br>${esc(m.needs)}</p>`:''}</div><button type="button" class="lnk sm more" hidden aria-expanded="false">Voir plus</button>`:''}
  <div class="row"><button class="btn sm" data-dm="${esc(m.id)}">Envoyer un message</button>${friendBtn(m)}</div></div>`}
+/* « Voir plus » : n'apparaît que si le texte dépasse la carte */
+function fitClamps(){document.querySelectorAll('.mcard.ig .clamp:not([data-ck])').forEach(c=>{c.dataset.ck=1;const b=c.nextElementSibling;if(b&&c.scrollHeight>c.clientHeight+4){b.hidden=false;c.classList.add('cut')}})}
+new MutationObserver(()=>requestAnimationFrame(fitClamps)).observe(document.getElementById('app'),{childList:true,subtree:true});
+document.addEventListener('click',e=>{const b=e.target.closest('.mcard.ig .more');if(!b)return;const c=b.previousElementSibling;const o=c.classList.toggle('open');b.textContent=o?'Voir moins':'Voir plus';b.setAttribute('aria-expanded',o)});
 async function showProfile(id){let m;try{m=await rpc('qlub_member',{p_id:id})}catch(e){toast(e.message);return}if(!m){toast('Profil introuvable');return}
  modal(`<div class="hd" style="display:flex;gap:14px;align-items:center;margin-bottom:14px">${avH(m,'width:72px;height:72px;font-size:20px')}<div><h2>${esc(m.full_name)}</h2><p class="soft">${esc([m.city,m.sector].filter(Boolean).join(' · '))}</p></div></div>
  ${m.skills?`<p style="margin-bottom:10px"><span class="lbl">Compétences</span><br>${esc(m.skills)}</p>`:''}${m.needs?`<p style="margin-bottom:10px"><span class="lbl">Besoins</span><br>${esc(m.needs)}</p>`:''}
