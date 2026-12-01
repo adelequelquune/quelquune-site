@@ -206,6 +206,7 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
 
 
 /* ===== Ajustements DA validés (déc. 2026) ===== */
+.login{position:relative;z-index:1}
 :root{--line:color-mix(in srgb,#B18556 55%,#F7F5EF)}
 
 /* Incubées : la photo ouvre la fiche du projet */
@@ -362,6 +363,7 @@ function renderLogin(msg){
   <button class="btn" style="width:100%" id="lb">Se connecter</button>
   <p class="soft sm" style="margin-top:16px;text-align:center">Mot de passe oublié ou pas encore de compte ? Écrivez à <a href="mailto:contact@quelquune.com">contact@quelquune.com</a>.</p>
  </form></div>`;
+ if(ROLEQ!=='mentor'){if(window.qGardenIdle)qGardenIdle();else addEventListener('load',()=>{if(window.qGardenIdle&&document.getElementById('lf'))qGardenIdle()})}
  $('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lb'),er=$('#lerr');er.hidden=true;b.disabled=true;b.textContent='Connexion…';
   try{await login($('#le').value.trim(),$('#lp').value);window.__justIn=1;$('#lock').classList.add('open');setTimeout(boot,450)}
   catch(x){er.textContent=/invalid/i.test(x.message)?'E-mail ou mot de passe incorrect.':x.message;er.hidden=false;b.disabled=false;b.textContent='Se connecter'}});
@@ -371,7 +373,8 @@ async function boot(){
  if(!S){renderLogin();return}
  try{const p=await DB.get('profiles','id=eq.'+S.uid);ME=p[0];setWho();
   if(!ME||ME.role==='none'){app.innerHTML=`<div class="login"><div class="card"><h2>Compte en attente</h2><p class="soft" style="margin-top:10px">Votre compte n'a pas encore d'accès. Écrivez à <a href="mailto:contact@quelquune.com">contact@quelquune.com</a>.</p></div></div>`;return}
-  if(ME.role==='incubee'){if(window.__justIn&&window.qGarden){window.__justIn=0;qGarden(String(ME.full_name||'').trim().split(/\s+/)[0])}return showIncubee(ME.id)}
+  if(ME.role==='incubee'){if(window.__justIn&&window.qGarden){window.__justIn=0;qGarden(String(ME.full_name||'').trim().split(/\s+/)[0])}else if(window.qGardenStop)qGardenStop();return showIncubee(ME.id)}
+  if(window.qGardenStop)qGardenStop();
   if(ME.role==='mentor')return showMentor();
   return showAdmin();
  }catch(x){S=null;saveS();renderLogin(x.message)}
@@ -614,6 +617,6 @@ boot();
   prep();var L=document.querySelector('.incs');if(L)new MutationObserver(prep).observe(L,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
-<script src="/garden.js?v=20261201b"></script>
+<script src="/garden.js?v=20261201c"></script>
 </body>
 </html>
