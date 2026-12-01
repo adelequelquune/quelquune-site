@@ -321,9 +321,9 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
 <script>
 const SB={url:'https://udglemrdxabpzedqnkml.supabase.co',key:'sb_publishable_WO3vCjmobkHBFIIWVC9xyw_xI_xauOB'};
 const SK='qlub-session';const $=s=>document.querySelector(s);const app=$('#app');
-let S=null;try{S=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}
+let S=null;try{S=JSON.parse(sessionStorage.getItem(SK)||localStorage.getItem(SK)||'null')}catch(e){}
 if(!S||!S.at){location.replace('/connexion/')}
-const saveS=v=>{S=v;try{v?sessionStorage.setItem(SK,JSON.stringify(v)):sessionStorage.removeItem(SK)}catch(e){}};
+const saveS=v=>{S=v;try{const k=localStorage.getItem('q_keep')==='1';if(v){sessionStorage.setItem(SK,JSON.stringify(v));k?localStorage.setItem(SK,JSON.stringify(v)):localStorage.removeItem(SK)}else{sessionStorage.removeItem(SK);localStorage.removeItem(SK)}}catch(e){}};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
 const ini=n=>String(n||'?').trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();

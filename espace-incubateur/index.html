@@ -213,6 +213,10 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
 .incs .inc.rev{cursor:pointer}
 .incs .inc.rev:focus-visible{outline:2px solid var(--bronze);outline-offset:6px;border-radius:8px}
 .proj.flash{background:color-mix(in srgb,var(--bronze) 12%,transparent)}
+
+/* Case « Enregistrer mon mot de passe » */
+.remember{display:flex;align-items:center;gap:10px;margin:4px 0 18px;font-size:14.5px;color:var(--soft);cursor:pointer;user-select:none}
+.remember input{width:18px;height:18px;margin:0;accent-color:#392C27;flex:none;cursor:pointer}
 </style>
 </head>
 <body>
@@ -262,8 +266,8 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 const confetti=(x,y)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const C=['#392C27','#B6A489','#CFAE85','#7D6556','#4f7a4a'];for(let i=0;i<26;i++){const e=document.createElement('i');e.className='cf';e.style.left=x+'px';e.style.top=y+'px';e.style.background=C[i%C.length];e.style.setProperty('--dx',(Math.random()*240-120)+'px');e.style.setProperty('--dy',(Math.random()*-200-40)+'px');e.style.setProperty('--r',(Math.random()*720)+'deg');document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}};
 
 /* ===== Accès aux données (Supabase REST, sans bibliothèque) ===== */
-let S=null;try{S=JSON.parse(localStorage.getItem('qinc_s')||'null')}catch(e){}
-const saveS=()=>{try{S?localStorage.setItem('qinc_s',JSON.stringify(S)):localStorage.removeItem('qinc_s')}catch(e){}};
+let S=null;try{S=JSON.parse(sessionStorage.getItem('qinc_s')||localStorage.getItem('qinc_s')||'null')}catch(e){}
+const saveS=()=>{try{const k=localStorage.getItem('qinc_keep')!=='0';if(S){const v=JSON.stringify(S);sessionStorage.setItem('qinc_s',v);k?localStorage.setItem('qinc_s',v):localStorage.removeItem('qinc_s')}else{sessionStorage.removeItem('qinc_s');localStorage.removeItem('qinc_s')}}catch(e){}};
 async function authReq(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Erreur');return j}
 async function login(email,password){const j=await authReq('token?grant_type=password',{email,password});S={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.user.id};saveS()}
 async function refresh(){if(!S)return;if(Date.now()<S.exp-60000)return;try{const j=await authReq('token?grant_type=refresh_token',{refresh_token:S.rt});S={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.user.id};saveS()}catch(e){S=null;saveS();throw new Error('Session expirée, reconnectez-vous.')}}
@@ -358,14 +362,15 @@ function renderLogin(msg){
   <h1 style="font-size:34px">${ROLEQ==='mentor'?'Espace mentore':ROLEQ==='incubee'?'Espace incubée':'Espace incubateur'}</h1>
   <p class="soft" style="margin:10px 0 24px">${ROLEQ==='mentor'?'Suivez la progression de vos incubées, leurs carnets et vos rencontres.':ROLEQ==='incubee'?'Votre parcours, vos objectifs, vos rencontres et vos travaux.':'Réservé aux incubées, aux mentores et à l\'équipe Quelqu\'UNE.'}</p>
   ${msg?`<p class="err">${esc(msg)}</p>`:''}<p class="err" id="lerr" hidden></p>
-  <div class="fld"><label for="le">Adresse e-mail</label><input id="le" type="email" autocomplete="username" required></div>
-  <div class="fld"><label for="lp">Mot de passe</label><input id="lp" type="password" autocomplete="current-password" required></div>
+  <div class="fld"><label for="le">Adresse e-mail</label><input id="le" name="email" type="email" autocomplete="username" required></div>
+  <div class="fld"><label for="lp">Mot de passe</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>
+  <label class="remember"><input type="checkbox" id="lremember" name="remember"><span>Enregistrer mon mot de passe et rester connectée</span></label>
   <button class="btn" style="width:100%" id="lb">Se connecter</button>
   <p class="soft sm" style="margin-top:16px;text-align:center">Mot de passe oublié ou pas encore de compte ? Écrivez à <a href="mailto:contact@quelquune.com">contact@quelquune.com</a>.</p>
  </form></div>`;
  if(ROLEQ!=='mentor'){if(window.qGardenIdle)qGardenIdle();else addEventListener('load',()=>{if(window.qGardenIdle&&document.getElementById('lf'))qGardenIdle()})}
  $('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lb'),er=$('#lerr');er.hidden=true;b.disabled=true;b.textContent='Connexion…';
-  try{await login($('#le').value.trim(),$('#lp').value);window.__justIn=1;$('#lock').classList.add('open');setTimeout(boot,450)}
+  try{const keep=$('#lremember').checked;try{localStorage.setItem('qinc_keep',keep?'1':'0')}catch(x){}await login($('#le').value.trim(),$('#lp').value);if(keep)(function(i,p){try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:i,password:p,name:i})).catch(function(){})}catch(e){}})($('#le').value.trim(),$('#lp').value);window.__justIn=1;$('#lock').classList.add('open');setTimeout(boot,450)}
   catch(x){er.textContent=/invalid/i.test(x.message)?'E-mail ou mot de passe incorrect.':x.message;er.hidden=false;b.disabled=false;b.textContent='Se connecter'}});
 }
 
