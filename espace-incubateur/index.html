@@ -363,7 +363,7 @@ function renderLogin(msg){
   <p class="soft sm" style="margin-top:16px;text-align:center">Mot de passe oublié ou pas encore de compte ? Écrivez à <a href="mailto:contact@quelquune.com">contact@quelquune.com</a>.</p>
  </form></div>`;
  $('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lb'),er=$('#lerr');er.hidden=true;b.disabled=true;b.textContent='Connexion…';
-  try{await login($('#le').value.trim(),$('#lp').value);$('#lock').classList.add('open');setTimeout(boot,450)}
+  try{await login($('#le').value.trim(),$('#lp').value);window.__justIn=1;$('#lock').classList.add('open');setTimeout(boot,450)}
   catch(x){er.textContent=/invalid/i.test(x.message)?'E-mail ou mot de passe incorrect.':x.message;er.hidden=false;b.disabled=false;b.textContent='Se connecter'}});
 }
 
@@ -371,7 +371,7 @@ async function boot(){
  if(!S){renderLogin();return}
  try{const p=await DB.get('profiles','id=eq.'+S.uid);ME=p[0];setWho();
   if(!ME||ME.role==='none'){app.innerHTML=`<div class="login"><div class="card"><h2>Compte en attente</h2><p class="soft" style="margin-top:10px">Votre compte n'a pas encore d'accès. Écrivez à <a href="mailto:contact@quelquune.com">contact@quelquune.com</a>.</p></div></div>`;return}
-  if(ME.role==='incubee')return showIncubee(ME.id);
+  if(ME.role==='incubee'){if(window.__justIn&&window.qGarden){window.__justIn=0;qGarden(String(ME.full_name||'').trim().split(/\s+/)[0])}return showIncubee(ME.id)}
   if(ME.role==='mentor')return showMentor();
   return showAdmin();
  }catch(x){S=null;saveS();renderLogin(x.message)}
@@ -614,5 +614,6 @@ boot();
   prep();var L=document.querySelector('.incs');if(L)new MutationObserver(prep).observe(L,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
+<script src="/garden.js"></script>
 </body>
 </html>
