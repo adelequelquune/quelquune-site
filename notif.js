@@ -7,7 +7,8 @@
 .qn-bell svg{width:20px;height:20px}
 .qn-bell.ring svg{animation:qnring 1.2s ease 1}
 @keyframes qnring{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}}
-.qn-n{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#a8452a;color:#fff;font:700 11px/19px Manrope,Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg,#F7F5EF)}
+.qn-n{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#E0352B;color:#fff;font:700 10.5px/17px Manrope,Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg,#F7F5EF);animation:qnpop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes qnpop{from{transform:scale(0)}to{transform:scale(1)}}
 .qn-panel{position:fixed;top:78px;right:max(12px,calc((100vw - 1180px)/2 + 12px));width:min(400px,calc(100vw - 24px));max-height:min(72vh,640px);overflow:auto;background:var(--paper,#FCFBF7);border:1px solid var(--line,#D9CFC0);border-radius:14px;box-shadow:0 24px 60px -24px rgba(57,44,39,.45);z-index:60;font:400 15px/1.5 Manrope,Arial,sans-serif;color:var(--ink,#392C27)}
 .qn-panel header{position:sticky;top:0;background:inherit;display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px;border-bottom:1px solid var(--line,#D9CFC0)}
 .qn-panel h2{font:500 20px Gelasio,Georgia,serif;margin:0}
