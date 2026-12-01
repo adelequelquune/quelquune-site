@@ -353,7 +353,7 @@ details p{padding:0 0 22px;color:var(--soft);max-width:66ch}
 .cta p{color:#e1cfb4;margin-top:14px}
 /* partenaires */
 .partners{background:var(--paper);border-top:1px solid var(--line);padding-block:40px}
-.partners .lbl{max-width:1240px;margin:0 auto 22px;padding-inline:max(5vw,16px);font-size:14.5px;color:var(--soft)}
+.partners .lbl{max-width:calc(1600px + 10vw);margin:0 auto 22px;padding-inline:max(5vw,16px);font-size:14.5px;color:var(--soft)}
 .marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .track{display:flex;width:max-content;animation:roll 55s linear infinite}
 .marquee:hover .track{animation-play-state:paused}
@@ -923,8 +923,10 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
 .btn.light:hover{background:#fff!important;transform:translateY(-1px)}
 .btn.line{box-shadow:inset 0 0 0 1px var(--ink)!important;color:var(--ink)}
 .btn.line:hover{background:var(--ink)!important;color:#FCFBF7}
-.hero h1{font-size:clamp(38px,4.3vw,66px)}
-.hero .lead{font-size:clamp(17px,1.35vw,19.5px);max-width:42ch}
+.hero h1{font-size:clamp(38px,4.3vw,104px)}
+.hero .lead{font-size:clamp(17px,calc(.9vw + 6px),26px);max-width:42ch}
+.hero{min-height:calc(100svh - 88px)}
+@media(min-width:1800px){body{font-size:clamp(17px,calc(.45vw + 9px),21px)}.lead{font-size:clamp(19px,calc(.6vw + 8px),24px)}.facts strong{font-size:clamp(52px,3vw,80px)}.facts div{font-size:clamp(14.5px,.75vw,19px)}}
 .panel blockquote{font-weight:400}
 .shade{background:linear-gradient(to top,rgba(43,33,29,.9) 0%,rgba(43,33,29,.55) 34%,rgba(43,33,29,0) 68%)!important}
 .btn.line{background:transparent!important}
@@ -936,6 +938,8 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
 .seg button[aria-pressed=true]{background:var(--cocoa)!important;box-shadow:none!important}
 .incband{background:var(--bg)}.band.paper,.candband{background:var(--paper)}
 @media(min-width:1001px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.wrap{max-width:min(1600px,100%)}
+nav{max-width:calc(1600px + 10vw)}
 </style>
 </head>
 <body>
@@ -1024,6 +1028,7 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
         </div>
       </a>
     </div>
+  </div>
   <div class="band paysband" id="pays">
     <div class="wrap pays">
       <div>
@@ -1090,7 +1095,7 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
       </figure>
     </div>
   </div>
-  </div>
+  
   <div class="band" id="faq">
     <div class="wrap split">
       <h2>Questions fréquentes</h2>
