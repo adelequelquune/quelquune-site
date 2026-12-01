@@ -136,6 +136,28 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--cocoa);outline-o
 .bdg.off .m{filter:grayscale(1);opacity:.35;box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--line)}
 .bdg.off{opacity:.75}
 .bdg b{color:var(--ink);font-weight:600}
+/* compétences */
+.comp details{border:1px solid var(--line);border-radius:10px;background:var(--paper);margin-bottom:12px}
+.comp summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.comp summary::-webkit-details-marker{display:none}
+.comp summary h3{font-size:18px}
+.comp summary .chev{transition:transform .3s var(--ease);color:var(--toffee)}
+.comp details[open] summary .chev{transform:rotate(180deg)}
+.comp .cps{display:grid;gap:10px;padding:0 18px 18px}
+.cp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:#FCFBF7}
+.cp.ok{background:#eef0e4;border-color:#c9d6bf}
+.cp .lab{font-size:12px;font-weight:600;color:var(--toffee);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--soft)}
+.seg button[aria-pressed="true"]{background:var(--cocoa);border-color:var(--cocoa);color:var(--paper)}
+.seg.v button[data-vs="valide"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+.seg.v button[data-vs="a_retravailler"][aria-pressed="true"]{background:#a8662a;border-color:#a8662a}
+.lvdots{display:inline-flex;gap:4px;vertical-align:middle;margin-right:6px}.lvdots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.lvdots i.on{background:var(--cocoa)}
+.cpnote{margin-top:8px;font-size:13.5px;color:var(--soft);white-space:pre-wrap}
+.cpsum{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){.cp{grid-template-columns:minmax(0,1fr)}}
+/* planning mentore */
+.mplan .mtg .who2{font-size:13px;color:var(--toffee);font-weight:600}
 /* événements */
 .ev{display:grid;gap:8px}
 .ev .when{font-size:14px;color:#e1cfb4}
@@ -252,6 +274,9 @@ const NWBOX=`<div style="background:#fff7e6;color:#392C27;border:2px solid #e2a4
 const evState=e=>{const n=Date.now();return n>=evEnd(e)?'ended':n>=new Date(e.starts_at)?'live':'next'};
 const evTag=e=>{const s=evState(e);return s==='live'?'<span class="tag" style="background:#ff6b4a;color:#fff;width:max-content">● En cours</span>':s==='ended'?'<span class="tag" style="width:max-content">Terminé</span>':''};
 const PTS={objective:15,journal:20,quick:10,work:10,meeting:10};
+const LVL=['Pas commencé','Je découvre','Je pratique','Je maîtrise'];
+const VST={valide:'Validée',en_cours:'En bonne voie',a_retravailler:'À retravailler'};
+const COMP_FALLBACK=[[11,1,'Clarifier sa vision et son plan d\'action','Savoir dire où l\'on va, pourquoi, et découper les 6 mois en jalons.','Plan d\'action personnalisé sur 6 mois'],[12,1,'Formuler le problème et la cible','Décrire en une phrase le problème résolu et pour qui.','Phrase problème + cible validée avec la mentore'],[13,1,'Mener des entretiens clientes','Conduire au moins 15 entretiens sans orienter les réponses et en tirer des enseignements.','Synthèse des entretiens'],[14,1,'Analyser le marché et la concurrence','Estimer la taille du marché et situer son projet face aux alternatives existantes.','Étude terrain + carte de la concurrence'],[15,1,'Construire son persona','Décrire sa cliente type à partir des données terrain, pas d\'intuitions.','Persona ciblé'],[21,2,'Formuler sa proposition de valeur','Exprimer clairement ce que l\'offre change pour la cliente.','Fiche projet'],[22,2,'Fixer et justifier son prix','Fixer un prix cohérent avec la valeur perçue, les coûts et le marché.','Grille tarifaire']].map(([id,step,title,description,evidence],i)=>({id,step,position:i,title,description,evidence}));
 
 /* ===== Outils ===== */
 const $=s=>document.querySelector(s);
@@ -278,6 +303,7 @@ const DB={
  upd:(t,q,row)=>api('/rest/v1/'+t+'?'+q,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(row)}),
  del:(t,q)=>api('/rest/v1/'+t+'?'+q,{method:'DELETE'}),
  rpc:(f,args)=>api('/rest/v1/rpc/'+f,{method:'POST',body:JSON.stringify(args||{})}),
+ ups:(t,row)=>api('/rest/v1/'+t,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(row)}).then(r=>r&&r[0]),
  upload:async(path,file)=>{await refresh();const r=await fetch(SB+'/storage/v1/object/travaux/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at,'Content-Type':file.type||'application/octet-stream','x-upsert':'false'},body:file});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||'Envoi impossible')}},
  signed:async path=>{const j=await api('/storage/v1/object/sign/travaux/'+path,{method:'POST',body:JSON.stringify({expiresIn:3600})});return SB+'/storage/v1'+j.signedURL},
  setPassword:async pw=>{await refresh();const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+S.at,'Content-Type':'application/json'},body:JSON.stringify({password:pw})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.message||'Modification impossible')}}
@@ -297,7 +323,8 @@ if(DEMO){const now=Date.now(),h=3600e3,D=24*h;const me='u1',men='m1';
  S={uid:role==='mentor'?men:role==='admin'?'a1':me,at:'demo',exp:9e15};
  const filt=(t,q)=>{let a=T[t]||[];const p=new URLSearchParams(q);for(const[k,v]of p){if(['select','order','limit'].includes(k))continue;const m=v.match(/^(eq|in)\.(.*)$/);if(!m)continue;if(m[1]==='eq')a=a.filter(r=>String(r[k])===m[2]);else{const L=m[2].replace(/[()]/g,'').split(',');a=a.filter(r=>L.includes(String(r[k])))}}return a};
  DB.get=async(t,q)=>JSON.parse(JSON.stringify(filt(t,q)));
- DB.ins=async(t,row)=>{const r={id:'x'+Math.random().toString(36).slice(2),created_at:new Date().toISOString(),incubee_id:S.uid,author_id:S.uid,...row};T[t].push(r);return r};
+ DB.ups=async(t,row)=>{T[t]=T[t]||[];const k=['incubee_id','competency_id'];const ex=T[t].find(x=>k.every(f=>x[f]===row[f]));if(ex){Object.assign(ex,row);return ex}T[t].push({...row});return row};
+ DB.ins=async(t,row)=>{T[t]=T[t]||[];const r={id:'x'+Math.random().toString(36).slice(2),created_at:new Date().toISOString(),incubee_id:S.uid,author_id:S.uid,...row};T[t].push(r);return r};
  DB.upd=async(t,q,row)=>{filt(t,q).forEach(r=>Object.assign(r,row));return[]};
  DB.del=async(t,q)=>{const L=filt(t,q);T[t]=T[t].filter(r=>!L.includes(r))};
  DB.rpc=async(f,a)=>{
@@ -336,6 +363,8 @@ function score(d){
   {i:'🌿',t:'Mi-parcours',ok:st-1>=Math.ceil(NS/2)},
   {i:'🌳',t:'Dernière ligne droite',ok:st>=NS&&NS>1},
   {i:'🎤',t:'Parcours terminé',ok:st>=NS&&d.objectives.filter(o=>o.step===NS).length>0&&d.objectives.filter(o=>o.step===NS).every(o=>o.done)}];
+ if(d.comp&&d.comp.list.length){const C=d.comp;const cur=C.list.filter(c=>c.step===st);const vOk=C.list.filter(c=>(C.val[c.id]||{}).status==='valide');
+  B.push({i:'🧭',t:'Auto-évaluation de l\'étape',ok:cur.length>0&&cur.every(c=>C.self[c.id])},{i:'🏅',t:'Première compétence validée',ok:vOk.length>=1},{i:'🎓',t:'Une étape entièrement validée',ok:[1,2,3,4].some(n=>{const L=C.list.filter(c=>c.step===n);return L.length&&L.every(c=>(C.val[c.id]||{}).status==='valide')})});}
  return {pts,lvl,li,nx,pct,streak,badges:B,doneN:done.length,totN:d.objectives.length,quick};
 }
 
@@ -389,9 +418,12 @@ async function boot(){
 async function showIncubee(id,from){
  VIEW={t:'inc',id,from};app.innerHTML='<div class="loading"><img src="img/q-brun.png" alt="Chargement"></div>';
  let d,ev=[];
- try{[d,ev]=await Promise.all([loadIncubee(id),ME.id===id?DB.get('private_events','order=starts_at.asc').catch(()=>[]):Promise.resolve([])])}catch(x){app.innerHTML=`<div class="wrap"><p class="empty sec">${esc(x.message)}</p></div>`;return}
+  let cl=[],cs=[],cv=[],mm=[];
+ try{[d,ev,cl,cs,cv,mm]=await Promise.all([loadIncubee(id),ME.id===id?DB.get('private_events','order=starts_at.asc').catch(()=>[]):Promise.resolve([]),DB.get('competencies','order=step.asc,position.asc').catch(()=>[]),DB.get('competency_self','incubee_id=eq.'+id).catch(()=>[]),DB.get('competency_validation','incubee_id=eq.'+id).catch(()=>[]),ME.role==='mentor'?DB.get('meetings','incubee_id=eq.'+id+'&mentor_id=eq.'+ME.id+'&order=starts_at.asc').catch(()=>[]):Promise.resolve([])])}catch(x){app.innerHTML=`<div class="wrap"><p class="empty sec">${esc(x.message)}</p></div>`;return}
  if(!d||!d.profile){app.innerHTML='<div class="wrap"><p class="empty sec">Incubée introuvable.</p></div>';return}
  d.ev=(ev||[]).filter(e=>evEnd(e)>Date.now()-2*864e5);
+ d.comp={list:(cl&&cl.length)?cl:(DEMO?COMP_FALLBACK:[]),self:{},val:{}};(cs||[]).forEach(r=>d.comp.self[r.competency_id]=r);(cv||[]).forEach(r=>d.comp.val[r.competency_id]=r);
+ d.myMtg=mm||[];
  renderIncubee(d,from);
 }
 function renderIncubee(d,from){setTimeout(()=>{const z=document.getElementById('resslot');if(z&&!z.dataset.f){z.dataset.f=1;resBlock().then(h=>{z.innerHTML=h})}},0);
@@ -427,6 +459,8 @@ function renderIncubee(d,from){setTimeout(()=>{const z=document.getElementById('
   <div class="path" style="grid-template-columns:repeat(${Math.min(NS,4)},minmax(0,1fr))">${ST.map(s=>`<div class="st ${s.n<st?'done':s.n===st?'cur':'later'}"><span class="n">Étape ${s.n}</span><h3>${esc(s.t)}</h3>${s.d?`<p class="soft sm" style="margin-bottom:12px">${esc(s.d)}</p>`:''}<div class="bar"><i data-w="${s.n<st?100:stepPct(s.n)}%"></i></div></div>`).join('')}</div>
  </section>
 
+ ${compSection(d)}
+ ${ME.role==='mentor'?`<section class="sec mplan"><div class="sechead"><h2>Nos rencontres</h2><button class="btn light sm" id="mplanadd">+ Planifier une rencontre</button></div>${d.myMtg.length?`<ul class="list">${d.myMtg.map(m=>mMtg(m)).join('')}</ul>`:`<p class="empty">Aucune rencontre planifiée avec ${nm} pour l'instant. Ajoutez la prochaine pour qu'elle apparaisse aussi dans son calendrier.</p>`}</section>`:''}
  <div class="grid ${d.seeCal?'g-main':''} sec">
   <div class="grid" style="gap:28px">
    <section><div class="sechead"><h2>Objectifs</h2><button class="btn light sm" id="addobj">+ Ajouter un objectif</button></div>
@@ -472,6 +506,9 @@ function renderIncubee(d,from){setTimeout(()=>{const z=document.getElementById('
   const y=scrollY;renderIncubee(d,from);scrollTo(0,y);
   try{await DB.upd('objectives','id=eq.'+o.id,{done,done_at:o.done_at})}catch(x){Object.assign(o,prev);renderIncubee(d,from);scrollTo(0,y);toast(x.message)}}));
  app.querySelectorAll('[data-acc],[data-ign]').forEach(b=>b.onclick=async()=>{const acc=!!b.dataset.acc;const mid=b.dataset.acc||b.dataset.ign;const m=d.meetings.find(x=>x.id===mid);try{await DB.rpc('respond_meeting',{p_meeting:mid,p_accept:acc});if(acc){m.status='confirmed';toast('Ajouté à votre calendrier Quelqu\'UNE')}else{d.meetings=d.meetings.filter(x=>x!==m)}const y=scrollY;renderIncubee(d,from);scrollTo(0,y)}catch(x){toast(x.message)}});
+ bindComp(d,()=>{const y=scrollY;renderIncubee(d,from);scrollTo(0,y)});
+ const mpa=$('#mplanadd');if(mpa)mpa.onclick=()=>mentorMeetingForm([{id,full_name:d.profile.full_name}],id,re);
+ bindMtgDel(re);
  const sel=$('#stsel');if(sel)sel.onchange=async()=>{try{await DB.rpc('set_incubee_step',{p_incubee:id,p_step:+sel.value});d.profile.current_step=+sel.value;toast('Étape mise à jour');renderIncubee(d,from)}catch(x){toast(x.message)}};
  const es=$('#editsteps');if(es)es.onclick=()=>stepsEditor(d,re);
  $('#addobj').onclick=()=>modal(`<h2>Nouvel objectif</h2>`,`<form id="f"><div class="fld"><label for="ot">Objectif</label><input id="ot" required maxlength="200" placeholder="Ex. : interroger 10 futures clientes"></div><div class="g2"><div class="fld"><label for="os">Étape</label><select id="os">${ST.map(s=>`<option value="${s.n}" ${s.n===st?'selected':''}>${s.n}. ${esc(s.t)}</option>`).join('')}</select></div><div class="fld"><label for="od">Échéance (facultatif)</label><input id="od" type="date"></div></div><button class="btn">Ajouter</button></form>`,async()=>{const o=await DB.ins('objectives',{incubee_id:id,step:+$('#os').value,title:$('#ot').value.trim(),due_date:$('#od').value||null});if(o)d.objectives.push(o);toast('Objectif ajouté');renderIncubee(d,from)});
@@ -533,13 +570,91 @@ function card(x){const sc=sumScore(x);const ns=Math.max(x.nsteps||4,1);const st=
  <p class="soft sm">${sc.pts} pts · niveau ${esc(sc.lvl.n)} · ${x.obj_done}/${x.obj_total} objectifs</p>
  <div class="row" style="margin-top:10px">${x.todo?`<span class="tag warn">${x.todo} carnet${x.todo>1?'s':''} à remplir</span>`:'<span class="tag ok">Carnets à jour</span>'}${x.next_meeting?`<span class="tag">Prochaine rencontre : ${new Date(x.next_meeting).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span>`:''}${x.pending?`<span class="tag warn">${x.pending} invitation${x.pending>1?'s':''} en attente</span>`:''}</div></button>`}
 
-/* --- Vue mentore --- */
+/* --- Grille de compétences (auto-évaluation de l'incubée / validation de la mentore, enregistrées séparément) --- */
+function compSection(d){
+ const C=d.comp;if(!C||!C.list.length)return'';
+ const id=d.profile.id,self=ME.id===id,canVal=ME.role==='mentor'||ME.role==='admin';
+ const ST=d.steps.map(x=>({n:x.position,t:x.title}));const st=Math.min(d.profile.current_step||1,ST.length||4);
+ const steps=[...new Set(C.list.map(c=>c.step))].sort((a,b)=>a-b);
+ const nm=esc(first(d.profile.full_name));
+ const dots=l=>`<span class="lvdots" aria-hidden="true">${[1,2,3].map(i=>`<i class="${l>=i?'on':''}"></i>`).join('')}</span>`;
+ const row=c=>{const sf=C.self[c.id],v=C.val[c.id];const lv=sf?sf.level:null;
+  const selfCol=self?`<div class="lab">Mon niveau</div><div class="seg" role="group" aria-label="Mon niveau : ${esc(c.title)}">${LVL.map((L,i)=>`<button type="button" data-lv="${c.id}|${i}" aria-pressed="${lv===i}">${L}</button>`).join('')}</div><p style="margin-top:8px"><button type="button" class="lnk sm" data-cnote="${c.id}">${sf&&sf.note?'Modifier ma preuve':'+ Ajouter une preuve ou un mot'}</button></p>${sf&&sf.note?`<p class="cpnote">${esc(sf.note)}</p>`:''}`
+   :`<div class="lab">Auto-évaluation de ${nm}</div>${lv===null?'<span class="soft sm">Pas encore renseignée</span>':`<span class="sm">${dots(lv)}<b>${LVL[lv]}</b></span>`}${sf&&sf.note?`<p class="cpnote">« ${esc(sf.note)} »</p>`:''}`;
+  const valCol=canVal&&!self?`<div class="lab">Ma validation</div><div class="seg v" role="group" aria-label="Validation : ${esc(c.title)}">${Object.entries(VST).map(([k,L])=>`<button type="button" data-vs="${c.id}|${k}" aria-pressed="${!!v&&v.status===k}">${L}</button>`).join('')}</div><p style="margin-top:8px"><button type="button" class="lnk sm" data-vcom="${c.id}">${v&&v.comment?'Modifier mon commentaire':'+ Ajouter un commentaire'}</button></p>${v&&v.comment?`<p class="cpnote">${esc(v.comment)}</p>`:''}`
+   :`<div class="lab">${self?'Avis de ta mentore':'Validation mentore'}</div>${v?`<span class="tag ${v.status==='valide'?'ok':v.status==='a_retravailler'?'warn':''}">${VST[v.status]}${v.status==='valide'?' ✓':''}</span>${v.comment?`<p class="cpnote">« ${esc(v.comment)} »${d.people[v.validated_by]?' · '+esc(first(d.people[v.validated_by].full_name)):''}</p>`:''}`:`<span class="soft sm">${self?'Pas encore validée':'En attente'}</span>`}`;
+  return `<div class="cp ${v&&v.status==='valide'?'ok':''}"><div><b>${esc(c.title)}</b><p class="soft sm" style="margin-top:4px">${esc(c.description)}</p><p style="margin-top:8px"><span class="tag">Livrable : ${esc(c.evidence)}</span></p></div><div>${selfCol}</div><div>${valCol}</div></div>`};
+ return `<section class="sec comp"><div class="sechead"><h2>${self?'Mes compétences':'Compétences'}</h2><span class="soft sm">${self?'Ton auto-évaluation et l\'avis de ta mentore sont enregistrés séparément.':canVal?'Vous validez de votre côté, sans modifier l\'auto-évaluation de '+nm+'.':''}</span></div>
+ ${steps.map(n=>{const L=C.list.filter(c=>c.step===n);const nv=L.filter(c=>(C.val[c.id]||{}).status==='valide').length,ns=L.filter(c=>C.self[c.id]).length;const t=(ST.find(x=>x.n===n)||{t:''}).t;
+  return `<details ${n===st?'open':''}><summary><div><span class="sm soft" style="font-weight:600">Étape ${n}</span><h3>${esc(t)}</h3></div><div class="cpsum"><span class="tag">${ns}/${L.length} auto-évaluées</span><span class="tag ${nv===L.length?'ok':''}">${nv}/${L.length} validées</span><span class="chev" aria-hidden="true">▾</span></div></summary><div class="cps">${L.map(row).join('')}</div></details>`}).join('')}
+ </section>`;
+}
+function bindComp(d,redraw){
+ const C=d.comp;if(!C)return;const id=d.profile.id;
+ const noteModal=(title,label,val,save)=>modal(`<h2>${esc(title)}</h2>`,`<form id="f"><div class="fld"><label for="cn2">${label}</label><textarea id="cn2" maxlength="1000">${esc(val||'')}</textarea></div><button class="btn">Enregistrer</button></form>`,async()=>{await save($('#cn2').value.trim()||null)});
+ app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=async()=>{const[cid,l]=b.dataset.lv.split('|').map(Number);const prev=C.self[cid];const row={incubee_id:id,competency_id:cid,level:l,note:prev?prev.note:null,updated_at:new Date().toISOString()};C.self[cid]=row;if(l===3){const r=b.getBoundingClientRect();confetti(r.left+20,r.top)}redraw();try{await DB.ups('competency_self',row);toast('Auto-évaluation enregistrée')}catch(x){if(prev)C.self[cid]=prev;else delete C.self[cid];redraw();toast(x.message)}});
+ app.querySelectorAll('[data-cnote]').forEach(b=>b.onclick=()=>{const cid=+b.dataset.cnote;const c=C.list.find(x=>x.id===cid);const prev=C.self[cid];noteModal(c.title,'Une preuve, un lien ou un mot pour ta mentore',prev&&prev.note,async note=>{const row={incubee_id:id,competency_id:cid,level:prev?prev.level:0,note,updated_at:new Date().toISOString()};await DB.ups('competency_self',row);C.self[cid]=row;toast('Enregistré');redraw()})});
+ app.querySelectorAll('[data-vs]').forEach(b=>b.onclick=async()=>{const[c0,k]=b.dataset.vs.split('|');const cid=+c0;const prev=C.val[cid];
+  try{if(prev&&prev.status===k){await DB.del('competency_validation','incubee_id=eq.'+id+'&competency_id=eq.'+cid);delete C.val[cid];toast('Validation retirée')}
+   else{const row={incubee_id:id,competency_id:cid,status:k,comment:prev?prev.comment:null,validated_by:ME.id,updated_at:new Date().toISOString()};await DB.ups('competency_validation',row);C.val[cid]=row;if(k==='valide'){const r=b.getBoundingClientRect();confetti(r.left+20,r.top)}toast(k==='valide'?'Compétence validée':'Avis enregistré')}
+   redraw()}catch(x){toast(x.message)}});
+ app.querySelectorAll('[data-vcom]').forEach(b=>b.onclick=()=>{const cid=+b.dataset.vcom;const c=C.list.find(x=>x.id===cid);const prev=C.val[cid];noteModal(c.title,'Votre commentaire pour '+first(d.profile.full_name),prev&&prev.comment,async comment=>{const row={incubee_id:id,competency_id:cid,status:prev?prev.status:'en_cours',comment,validated_by:ME.id,updated_at:new Date().toISOString()};await DB.ups('competency_validation',row);C.val[cid]=row;toast('Commentaire enregistré');redraw()})});
+}
+/* --- Planning de la mentore : ses rencontres avec ses incubées --- */
+function mMtg(m,who){const past=new Date(m.ends_at)<Date.now();return `<li class="mtg ${past?'past':''}"><span class="date"><span><b>${day(m.starts_at)}</b><small>${mon(m.starts_at)}</small></span></span><div>${who?`<span class="who2">${esc(who)}</span><br>`:''}<b>${esc(m.title)}</b><p class="soft sm">${fmtD(m.starts_at)} · ${fmtT(m.starts_at)}–${fmtT(m.ends_at)}${m.location?' · '+esc(m.location):''}</p></div><div class="act">${!past&&m.created_by===ME.id?`<button class="lnk sm" data-mdel="${m.id}">Annuler</button>`:past?'<span class="tag">Passée</span>':''}</div></li>`}
+function bindMtgDel(done){app.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=async()=>{if(!confirm('Annuler cette rencontre ? Elle disparaîtra aussi du calendrier de l\'incubée.'))return;try{await DB.del('meetings','id=eq.'+b.dataset.mdel);toast('Rencontre annulée');done()}catch(x){toast(x.message)}})}
+function mentorMeetingForm(incs,pre,done){
+ const dflt=new Date(Date.now()+2*864e5);dflt.setHours(18,0,0,0);
+ const loc=x=>new Date(x.getTime()-x.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+ modal('<h2>Planifier une rencontre</h2>',`<form id="f">${incs.length>1?`<div class="fld"><label for="mi">Avec</label><select id="mi" required>${incs.map(i=>`<option value="${i.id}" ${i.id===pre?'selected':''}>${esc(i.full_name)}</option>`).join('')}</select></div>`:`<p class="soft sm" style="margin-bottom:14px">Avec <b>${esc(incs[0].full_name)}</b></p>`}
+  <div class="fld"><label for="mtt">Titre</label><input id="mtt" required maxlength="160" value="Point mentorat"></div>
+  <div class="g2"><div class="fld"><label for="mts">Début</label><input id="mts" type="datetime-local" required value="${loc(dflt)}"></div><div class="fld"><label for="mtd">Durée</label><select id="mtd"><option value="30">30 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></div></div>
+  <div class="fld"><label for="mtl">Lieu ou lien visio</label><input id="mtl" maxlength="300" placeholder="Google Meet, Zoom, adresse…"></div>
+  <p class="soft sm" style="margin-bottom:16px">La rencontre apparaît aussi dans le calendrier de votre incubée. Après la rencontre, elle est invitée à remplir son carnet.</p>
+  <button class="btn">Ajouter au planning</button></form>`,async()=>{const s=new Date($('#mts').value);if(isNaN(s))throw new Error('Date invalide.');const e=new Date(s.getTime()+(+$('#mtd').value)*6e4);const inc=$('#mi')?$('#mi').value:incs[0].id;
+  await DB.ins('meetings',{incubee_id:inc,mentor_id:ME.id,title:$('#mtt').value.trim(),starts_at:s.toISOString(),ends_at:e.toISOString(),location:$('#mtl').value.trim()||null,source:'manual',status:'confirmed'});confetti(innerWidth/2,innerHeight/2);toast('Rencontre ajoutée au planning');done()});
+}
+
+/* --- Vue mentore : même esprit que l'espace incubée --- */
 async function showMentor(){
  VIEW={t:'mentor'};app.innerHTML='<div class="loading"><img src="img/q-brun.png" alt="Chargement"></div>';
- const [list,evh,rsh]=await Promise.all([DB.rpc('overview'),evBlock(),resBlock()]);
- app.innerHTML=`<div class="wrap reveal"><div class="card dark sec hello"><h1>Bonjour ${esc(first(ME.full_name))} !</h1><p class="soft">Vous accompagnez ${list.length} incubée${list.length>1?'s':''}. Suivez leur progression, commentez leurs carnets et fixez-leur des objectifs.</p></div>
- ${evh}<section class="sec"><div class="sechead"><h2>Mes incubées</h2></div>${list.length?`<div class="incs">${list.map(card).join('')}</div>`:'<p class="empty">Aucune incubée ne vous est encore attribuée.</p>'}</section>${rsh}</div>`;
+ let [list,evh,rsh,mt,vals,cms,cl]=await Promise.all([DB.rpc('overview'),evBlock(),resBlock(),DB.get('meetings','mentor_id=eq.'+ME.id+'&order=starts_at.asc').catch(()=>[]),DB.get('competency_validation','select=incubee_id,competency_id,status,validated_by').catch(()=>[]),DB.get('comments','author_id=eq.'+ME.id+'&select=id').catch(()=>[]),DB.get('competencies','select=id,step').catch(()=>[])]);
+ if(DEMO&&!(cl&&cl.length))cl=COMP_FALLBACK;
+ const now=Date.now(),mine=new Set(list.map(x=>x.id));
+ const V=(vals||[]).filter(v=>mine.has(v.incubee_id));const vOk=V.filter(v=>v.status==='valide');const myOk=vOk.filter(v=>v.validated_by===ME.id);
+ const up=(mt||[]).filter(m=>new Date(m.ends_at)>=now),past=(mt||[]).filter(m=>new Date(m.ends_at)<now).reverse();
+ const name=Object.fromEntries(list.map(x=>[x.id,x.full_name]));
+ const curTot=list.reduce((a,x)=>a+(cl||[]).filter(c=>c.step===Math.min(x.current_step||1,4)).length,0);
+ const curOk=list.reduce((a,x)=>a+vOk.filter(v=>v.incubee_id===x.id&&((cl||[]).find(c=>c.id===v.competency_id)||{}).step===Math.min(x.current_step||1,4)).length,0);
+ const pct=curTot?Math.round(curOk/curTot*100):0;
+ const in30=d=>new Date(d)-now<30*864e5&&new Date(d)>=now;
+ const B=[{i:'🤝',t:'Première rencontre planifiée',ok:(mt||[]).length>=1},{i:'📅',t:'Chaque incubée a sa prochaine rencontre',ok:list.length>0&&list.every(x=>up.some(m=>m.incubee_id===x.id))},{i:'🗓️',t:'Rencontre dans les 30 jours',ok:up.some(m=>in30(m.starts_at))},{i:'💬',t:'Premier commentaire',ok:(cms||[]).length>=1},{i:'✅',t:'Première compétence validée',ok:myOk.length>=1},{i:'🌟',t:'10 compétences validées',ok:myOk.length>=10},{i:'🧭',t:'Toutes mes incubées suivies',ok:list.length>0&&list.every(x=>V.some(v=>v.incubee_id===x.id))}];
+ const nb=B.filter(b=>b.ok).length;
+ app.innerHTML=`<div class="wrap reveal">
+ <div class="grid g-hero sec">
+  <div class="card dark hello"><span class="lvl"><b>${nb}</b>${nb} badge${nb>1?'s':''} sur ${B.length}</span><h1>Bonjour ${esc(first(ME.full_name))} !</h1><p class="soft">Vous accompagnez ${list.length} incubée${list.length>1?'s':''}${list.length?' : '+list.map(x=>esc(first(x.full_name))).join(', '):''}. Planifiez vos rencontres, commentez leurs carnets et validez leurs compétences de votre côté.</p>
+   <div class="row"><button class="btn light sm" id="mplanadd">+ Planifier une rencontre</button></div></div>
+  <div class="grid" style="gap:12px">
+   <div class="card ringwrap">${ring(pct)}<div><h3>Étapes en cours</h3><p class="soft sm" style="margin-top:6px">${curOk} compétence${curOk>1?'s':''} validée${curOk>1?'s':''} sur ${curTot} dans l'étape en cours de vos incubées</p></div></div>
+   <div class="stats"><div class="stat"><strong>${up.length}</strong><span>rencontre${up.length>1?'s':''} à venir</span></div><div class="stat"><strong>${myOk.length}</strong><span>compétence${myOk.length>1?'s':''} validée${myOk.length>1?'s':''}</span></div><div class="stat"><strong>${(cms||[]).length}</strong><span>commentaire${(cms||[]).length>1?'s':''}</span></div></div>
+  </div>
+ </div>
+ ${evh}
+ <section class="sec"><div class="sechead"><h2>Mes incubées</h2></div>${list.length?`<div class="incs">${list.map(x=>card(x).replace('</button>',`<div class="row" style="margin-top:8px"><span class="tag ${vOk.some(v=>v.incubee_id===x.id)?'ok':''}">${vOk.filter(v=>v.incubee_id===x.id).length}/${(cl||[]).length||20} compétences validées</span>${up.some(m=>m.incubee_id===x.id)?'':'<span class="tag warn">Prochaine rencontre à planifier</span>'}</div></button>`)).join('')}</div>`:'<p class="empty">Aucune incubée ne vous est encore attribuée.</p>'}</section>
+ <div class="grid g-main sec">
+  <section class="mplan"><div class="sechead"><h2>Mon planning de rencontres</h2><button class="btn light sm" id="mplanadd2">+ Planifier</button></div>
+   <p class="sm soft" style="font-weight:600;margin-bottom:8px">À venir</p>
+   ${up.length?`<ul class="list">${up.map(m=>mMtg(m,name[m.incubee_id])).join('')}</ul>`:'<p class="empty">Aucune rencontre planifiée. Ajoutez votre prochain point avec chacune de vos incubées : il apparaîtra aussi dans leur calendrier.</p>'}
+   ${past.length?`<p class="sm soft" style="font-weight:600;margin:18px 0 8px">Passées</p><ul class="list">${past.slice(0,6).map(m=>mMtg(m,name[m.incubee_id])).join('')}</ul>`:''}
+  </section>
+  <section><div class="sechead"><h2>Mes badges</h2><span class="soft sm">${nb}/${B.length}</span></div><div class="badges">${B.map(b=>`<div class="bdg ${b.ok?'':'off'}" title="${esc(b.t)}"><span class="m" aria-hidden="true">${b.i}</span><b>${esc(b.t)}</b></div>`).join('')}</div></section>
+ </div>
+ ${rsh}</div>`;
+ animate();
  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>showIncubee(b.dataset.open,'mentor'));
+ const incs=list.map(x=>({id:x.id,full_name:x.full_name}));
+ [$('#mplanadd'),$('#mplanadd2')].forEach(b=>{if(b)b.onclick=()=>{if(!incs.length){toast('Aucune incubée attribuée.');return}mentorMeetingForm(incs,null,showMentor)}});
+ bindMtgDel(showMentor);
 }
 async function evBlock(){let ev=[];try{ev=await DB.get('private_events','order=starts_at.asc')}catch(e){}ev=ev.filter(e=>evEnd(e)>Date.now()-2*864e5);if(!ev.length)return'';return `<section class="sec"><div class="sechead"><h2>Événements inscrits</h2></div><div class="incs">${ev.map(e=>`<div class="card dark ev">${evTag(e)}<span class="when">${fmtD(e.starts_at)} · ${fmtT(e.starts_at)}</span><h3 style="color:var(--paper);font-size:22px">${esc(e.title)}</h3>${e.description?`<p class="soft sm">${esc(e.description)}</p>`:''}${e.prerequisite_html&&evState(e)!=='ended'?`<div style="background:#fff7e6;color:#392C27;border:2px solid #e2a43b;border-radius:10px;padding:14px 16px;display:grid;gap:8px"><b>À faire absolument avant l'atelier</b><span class="sm">Renseignez vos besoins et vos compétences sur Networthink.</span><a href="https://www.networthink.com" target="_blank" rel="noopener" style="display:inline-flex;width:max-content;background:#e2a43b;color:#392C27;font-weight:700;padding:9px 16px;border-radius:999px;text-decoration:none">Remplir sur networthink.com ↗</a></div>`:''}${evState(e)==='ended'?'<p class="soft sm">Merci à toutes pour votre présence !</p>':e.join_url&&/^https?:\/\//.test(e.join_url)?`<a class="btn light sm" style="width:max-content" href="${esc(e.join_url)}" target="_blank" rel="noopener">Rejoindre la réunion Zoom</a>${e.zoom_id?`<p class="soft sm">ID de réunion : <b>${esc(e.zoom_id)}</b> · Code secret : <b>${esc(e.zoom_code||'')}</b></p>`:''}`:'<p class="soft sm">Le lien de connexion apparaîtra ici avant l\'événement.</p>'}${ME.role==='admin'?`<p class="soft sm">Ouvert à : ${(e.audience||[]).filter(a=>a!=='admin').map(a=>a==='incubee'?'incubées':'mentores').join(', ')||'équipe'}</p><button class="lnk" style="color:#EBDFCD;width:max-content" data-evedit="${e.id}">Modifier le lien</button>`:''}</div>`).join('')}</div></section>`}
 
