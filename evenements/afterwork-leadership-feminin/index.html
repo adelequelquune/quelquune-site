@@ -1048,6 +1048,22 @@ nav{max-width:calc(1600px + 10vw)}
 /* Case « Enregistrer mon mot de passe » */
 .remember{display:flex;align-items:center;gap:10px;margin:4px 0 18px;font-size:14.5px;color:var(--soft);cursor:pointer;user-select:none}
 .remember input{width:18px;height:18px;margin:0;accent-color:#392C27;flex:none;cursor:pointer}
+
+/* Piliers de la maison : liens + fonds « en préparation » */
+.pillars>div{position:relative;transition:transform .35s var(--ease)}
+.pillars .plk{color:inherit;text-decoration:none}
+.pillars .plk::after{content:"";position:absolute;inset:0;z-index:1}
+.pillars .plk:hover{color:var(--bronze)}
+.pillars>div:has(.plk):hover{transform:translateY(-3px)}
+.pillars .plk:focus-visible{outline:none}.pillars>div:has(.plk:focus-visible){outline:2px solid var(--bronze);outline-offset:8px}
+.pfonds{cursor:not-allowed}
+.pfonds:focus-visible{outline:2px solid var(--bronze);outline-offset:8px}
+.pfonds.nope{animation:qnope .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes qnope{15%,55%{transform:translateX(-8px)}35%,75%{transform:translateX(8px)}95%{transform:translateX(-2px)}}
+.pfonds .st{transition:background .3s,color .3s,padding .3s,box-shadow .3s;border-radius:999px}
+.pfonds.lit .st{background:var(--bronze);color:#FCFBF7;padding:6px 14px;box-shadow:0 0 0 6px color-mix(in srgb,var(--bronze) 22%,transparent);animation:qlit 1.6s ease-in-out 2}
+@keyframes qlit{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--bronze) 0%,transparent)}}
+@media(prefers-reduced-motion:reduce){.pfonds.nope,.pfonds.lit .st{animation:none}}
 </style>
 </head>
 <body>
@@ -1174,10 +1190,10 @@ nav{max-width:calc(1600px + 10vw)}
       <div>
         <p class="big">Nous croyons que le talent est partout, mais que l'accès aux réseaux, aux compétences et au financement ne l'est pas encore.</p>
         <div class="pillars">
-          <div><span class="ic" data-i="chat"></span><h3>La communauté</h3><p>Le groupe WhatsApp et les événements, ouverts à toutes.</p><span class="st">500+ membres</span></div>
-          <div><span class="ic" data-i="users"></span><h3>The Qlub</h3><p>L'espace membre : entraide, compétences et opportunités.</p><span class="st">Ouverture le 28 novembre</span></div>
-          <div><span class="ic" data-i="sprout"></span><h3>L'incubateur</h3><p>Six mois pour transformer un projet en entreprise.</p><span class="st">6 projets accompagnés</span></div>
-          <div><span class="ic" data-i="growth"></span><h3>Le fonds</h3><p>Un futur véhicule pour financer les projets à fort potentiel.</p><span class="st">En préparation</span></div>
+          <div><span class="ic" data-i="chat"></span><h3><a class="plk" href="/communaute/">La communauté</a></h3><p>Le groupe WhatsApp et les événements, ouverts à toutes.</p><span class="st">500+ membres</span></div>
+          <div><span class="ic" data-i="users"></span><h3><a class="plk" href="/the-qlub/">The Qlub</a></h3><p>L'espace membre : entraide, compétences et opportunités.</p><span class="st">Ouverture le 28 novembre</span></div>
+          <div><span class="ic" data-i="sprout"></span><h3><a class="plk" href="/incubateur/">L'incubateur</a></h3><p>Six mois pour transformer un projet en entreprise.</p><span class="st">6 projets accompagnés</span></div>
+          <div class="pfonds" role="button" tabindex="0" aria-describedby="pfst"><span class="ic" data-i="growth"></span><h3>Le fonds</h3><p>Un futur véhicule pour financer les projets à fort potentiel.</p><span class="st" id="pfst">En préparation</span></div>
         </div>
       </div>
     </div>
@@ -2852,6 +2868,15 @@ onScroll();
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();load()}},{rootMargin:'400px'});io.observe(fig)}else load();
   /* chiffre « 25 pays » de l'accueil : descend jusqu'à la carte */
   var b=document.getElementById('f14');if(b)b.addEventListener('click',function(){document.getElementById('pays').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
+})();
+</script>
+<script>
+/* « Le fonds » : geste impossible (vibration) et mise en avant de « En préparation » */
+(function(){
+  function nope(el){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;try{navigator.vibrate&&navigator.vibrate([140,70,140])}catch(e){}
+    el.classList.remove('nope','lit');void el.offsetWidth;if(!rm)el.classList.add('nope');el.classList.add('lit');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('nope','lit')},3400)}
+  document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('.pfonds');if(el)nope(el)});
+  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('pfonds')){e.preventDefault();nope(e.target)}});
 })();
 </script>
 </body>
