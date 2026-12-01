@@ -7,7 +7,7 @@
   var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var FINE=window.matchMedia&&matchMedia('(hover: hover) and (pointer: fine)').matches;
   var CSS='#gbed{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:rgba(247,245,239,0);transition:background .9s ease,opacity .7s ease}'+
-    '#gbed.top{z-index:2147483000;pointer-events:auto;cursor:pointer;background:#F7F5EF}'+
+    '#gbed.top{z-index:2147483000;pointer-events:auto;cursor:pointer;background:#F7F5EF;transition:opacity .7s ease}'+
     '#gbed.out{opacity:0;pointer-events:none}'+
     '#gbed svg{position:absolute;left:0;bottom:0;width:100%;height:100%}'+
     '#gbed .gst{fill:none;stroke-linecap:round;animation:gdraw 1.25s cubic-bezier(.3,.6,.3,1) var(--w,0s) both}'+
