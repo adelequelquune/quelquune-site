@@ -9,6 +9,7 @@
   var CSS='#gbed{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:rgba(247,245,239,0);transition:background .9s ease,opacity .7s ease}'+
     '#gbed.top{z-index:2147483000;pointer-events:auto;cursor:pointer;background:#F7F5EF;transition:opacity .7s ease}'+
     '#gbed.out{opacity:0;pointer-events:none}'+
+    '#gbed.scroll{opacity:.3}#gbed.scroll .ggrow{transition:transform .9s cubic-bezier(.2,.75,.25,1)}'+
     '#gbed svg{position:absolute;left:0;bottom:0;width:100%;height:100%}'+
     '#gbed .gst{fill:none;stroke-linecap:round;animation:gdraw 1.25s cubic-bezier(.3,.6,.3,1) var(--w,0s) both}'+
     '#gbed .gl{transform-box:fill-box;transform-origin:50% 100%;animation:gpop .55s cubic-bezier(.3,1.45,.5,1) var(--w,0s) both}'+
@@ -38,7 +39,7 @@
     var g0=el('g',{'class':'gsway'},svg);g0.style.setProperty('--sw',(-rnd(0,6)).toFixed(2)+'s');g0.style.setProperty('--sd',rnd(4.2,7.5).toFixed(2)+'s');g0.style.setProperty('--sa',rnd(1.6,3.6).toFixed(2)+'deg');
     var gs=small?rnd(.2,.34):1;
     var gg=el('g',{'class':'ggrow'},g0);gg.style.setProperty('--gs',gs.toFixed(3));gg.style.setProperty('--gd',rnd(0,.5).toFixed(2)+'s');
-    var g=el('g',{'class':'gbend'},gg);PL.push({g:g,x:x,h:h,gs:gs,H:H});
+    var g=el('g',{'class':'gbend'},gg);PL.push({g:g,gg:gg,x:x,h:h,gs:gs,H:H});
     var st=el('path',{d:'M'+x+' '+(H+4)+'Q'+c.x+' '+c.y+' '+top.x+' '+top.y,'class':'gst',stroke:col,'stroke-width':(3*scale).toFixed(2)},g);
     var len=st.getTotalLength();st.style.strokeDasharray=len;st.style.setProperty('--len',len);st.style.setProperty('--w',delay+'s');
     function at(t){var u=1-t;return{x:u*u*x+2*u*t*c.x+t*t*top.x,y:u*u*(H+4)+2*u*t*c.y+t*t*top.y,a:Math.atan2(2*u*(c.y-(H+4))+2*t*(top.y-c.y),2*u*(c.x-x)+2*t*(top.x-c.x))*180/Math.PI+90}}
@@ -85,6 +86,17 @@
     function key(e){if(e.key==='Enter'||e.key==='Escape'||e.key===' ')end()}
     b.addEventListener('click',end);addEventListener('keydown',key);setTimeout(end,FINE?12000:4200);
   };
+  /* Page Incubateur : plus on descend, plus les plantes poussent au fond de la page */
+  var SCR=null,sraf=0;
+  function scrollGrow(){sraf=0;if(!SCR)return;var max=document.documentElement.scrollHeight-innerHeight,p=max>0?Math.min(1,Math.max(0,scrollY/max)):1;
+    for(var i=0;i<PL.length;i++){var q=PL[i],t=Math.min(1,Math.max(0,(p-q.t0)/.45)),e=t*t*(3-2*t),v=q.s0+(1-q.s0)*e;if(Math.abs(v-q.v)>.004){q.v=v;q.gg.style.setProperty('--gs',v.toFixed(3))}}}
+  function onScroll(){if(!sraf)sraf=requestAnimationFrame(scrollGrow)}
+  window.qGardenScroll=function(){
+    if(SCR)return;var b=build(true);SCR=b;b.classList.add('scroll');document.body.insertBefore(b,document.body.firstChild);
+    for(var i=0;i<PL.length;i++){var g=PL[i].gg;PL[i].s0=rnd(.06,.16);PL[i].t0=rnd(0,.55);PL[i].v=-1;g.style.setProperty('--gd','0s')}
+    scrollGrow();addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+  };
+  window.qGardenScrollStop=function(){if(!SCR)return;removeEventListener('scroll',onScroll);removeEventListener('resize',onScroll);removeEventListener('mousemove',onMove);SCR.remove();if(BED===SCR){BED=null;PL=[]}SCR=null};
   /* Aperçu sans connexion : /espace-incubateur/?apercu-jardin (pousses), puis clic n'importe où pour la croissance */
   if(/[?&]apercu-jardin\b/.test(location.search))addEventListener('load',function(){setTimeout(function(){qGardenIdle();if(!BED)return;addEventListener('click',function f(e){if(e.target.closest&&e.target.closest('form,input,button,a'))return;removeEventListener('click',f);qGarden('Khadijetou')})},300)});
 })();

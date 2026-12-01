@@ -1090,6 +1090,12 @@ nav{max-width:calc(1600px + 10vw)}
 .ilog:hover{transform:translateY(-3px)!important;box-shadow:0 22px 40px -18px rgba(57,44,39,.8)!important}
 .ilog:hover::after{transform:translateX(4px)}
 @media(max-width:600px){.ilog{width:100%}}
+
+/* Incubateur : plantes qui poussent au fond pendant le défilement */
+body.incgarden section[data-page="incubateur"] .band:not(.nextpage):not(:first-child){background:transparent!important;position:relative;z-index:1}
+body.incgarden section[data-page="incubateur"] .band:first-child{position:relative;z-index:1}
+body.incgarden section[data-page="incubateur"] .band.nextpage,body.incgarden footer,body.incgarden .partners{position:relative;z-index:1}
+section[data-page="incubateur"] .pagehead h1{align-self:start;margin-top:-.08em}
 </style>
 </head>
 <body>
@@ -2915,6 +2921,13 @@ onScroll();
   document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('.pfonds');if(el)nope(el)});
   document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('pfonds')){e.preventDefault();nope(e.target)}});
 })();
+</script>
+<script src="/garden.js?v=20261201f"></script>
+<script>
+/* Page Incubateur : les plantes poussent au fond au fil du défilement */
+(function(){function sync(){var on=location.pathname==='/incubateur/'||location.hash==='#incubateur';document.body.classList.toggle('incgarden',on&&!!window.qGardenScroll);
+  if(on&&window.qGardenScroll)qGardenScroll();else if(window.qGardenScrollStop)qGardenScrollStop()}
+  sync();addEventListener('routechange',function(){setTimeout(sync,0)});addEventListener('popstate',function(){setTimeout(sync,0)});})();
 </script>
 </body>
 </html>
