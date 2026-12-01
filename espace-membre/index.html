@@ -2625,9 +2625,10 @@ const sfx={click:()=>tone(880,.07,.035,'sine'),soft:()=>tone(620,.06,.025,'trian
 const play=k=>{if(SND)sfx[k]()};
 const sb=document.createElement('button');sb.type='button';sb.className='qsnd';sb.id='qsnd';
 sb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
-const paintS=()=>{sb.setAttribute('aria-pressed',SND?'true':'false');sb.setAttribute('aria-label',SND?'Couper les sons':'Activer les sons');sb.title=SND?'Couper les sons':'Activer les sons'};
+const paintS=()=>{sb.setAttribute('aria-pressed',SND?'true':'false');sb.setAttribute('aria-label',SND?'Couper les sons':'Activer les sons');sb.title=SND?'Couper les sons (touche M)':'Activer les sons (touche M)'};
 paintS();document.body.appendChild(sb);
 sb.addEventListener('click',()=>{SND=!SND;try{localStorage.setItem('qsnd',SND?'1':'0')}catch(e){}paintS();play('toggle')});
+document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!document.getElementById('intro')){const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;sb.click()}});
 document.addEventListener('click',e=>{if(!SND)return;const t=e.target.closest&&e.target.closest('a,button,summary');if(!t||t===sb||t.closest('#qmic'))return;
   if(t.matches('.btn,.wabtn'))play('click');else play('soft')},true);
 
