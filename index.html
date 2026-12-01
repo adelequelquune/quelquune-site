@@ -2769,7 +2769,7 @@ const counters=$$('.facts strong, .facts2 strong, .annstat strong');
 counters.forEach(st=>{const tn=[...st.childNodes].find(n=>n.nodeType===3);if(!tn)return;const m=tn.nodeValue.trim().match(/^(\d+)(\D*)$/);if(!m)return;
   const end=+m[1],suf=m[2];const host=st.closest('.rv')||st;
   const run=()=>{if(RM()||end<2){tn.nodeValue=end+suf;return}const t0=performance.now(),dur=1400+Math.min(end,500);
-    const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,4);tn.nodeValue=Math.round(end*e)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+    let lv=-1;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,4),v=Math.round(end*e);tn.nodeValue=v+suf;if(v!==lv){lv=v;if(k<1&&window.__qtick)window.__qtick(e)}if(k<1)requestAnimationFrame(step);else if(window.__qdone)window.__qdone()};requestAnimationFrame(step)};
   host.__count=run;if(host===st||RM())run();});
 
 /* --- changement de page : relancer, voile --- */
@@ -2821,6 +2821,8 @@ const bell=(f,v,d,at=0)=>{const a=ac();if(!a)return;const t=a.currentTime+.01+at
 const sfx={click:()=>{bell(1047,.07,.3);bell(1319,.06,.35,.07)},soft:()=>{bell(1173,.042,.3);bell(1477,.036,.35,.07)},toggle:()=>{tone(660,.08,.04);tone(990,.12,.035,'sine',.07)},
   mic:()=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.5,.032,'sine',i*.09));tone(261.6,.9,.02,'triangle',.05)}};
 const play=k=>{if(SND)sfx[k]()};
+/* compteurs qui montent : petits tics de plus en plus aigus, puis le carillon à l'arrivée */
+let tkL=0,tkD=0;window.__qtick=e=>{if(!SND)return;const n=performance.now();if(n-tkL<60)return;tkL=n;bell(700+e*700,.018,.05)};window.__qdone=()=>{if(!SND)return;const n=performance.now();if(n-tkD<500)return;tkD=n;bell(1047,.05,.35);bell(1568,.045,.45,.08)};
 const sb=document.createElement('button');sb.type='button';sb.className='qsnd';sb.id='qsnd';
 sb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 const paintS=()=>{sb.setAttribute('aria-pressed',SND?'true':'false');sb.setAttribute('aria-label',SND?'Couper les sons':'Activer les sons');sb.title=SND?'Couper les sons (touche M)':'Activer les sons (touche M)'};
