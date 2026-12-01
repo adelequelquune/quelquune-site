@@ -1014,6 +1014,17 @@ nav{max-width:calc(1600px + 10vw)}
 /* Maison : 4 piliers en 2 × 2 */
 @media(min-width:861px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:40px 48px}}
 .pillars div{border-top-color:var(--bronze)!important}
+
+/* Accueil : bandeau de l'atelier d'un bord à l'autre, hauteur contenue */
+#nextevband{padding-inline:0!important}
+#nextevband>.wrap{max-width:none!important}
+#nextevband .nevfeat{max-width:none!important;border-radius:0!important;box-shadow:none!important;grid-template-columns:auto minmax(0,1fr)!important}
+#nextevband .nevfeat:hover{transform:none}
+#nextevband .nevpic{height:clamp(300px,26vw,400px);max-height:none!important;aspect-ratio:880/1100!important}
+#nextevband .nevpic img{object-fit:cover}
+#nextevband .nevtxt{padding:clamp(28px,3vw,48px) max(5vw,16px) clamp(28px,3vw,48px) clamp(28px,4vw,72px)!important}
+#nextevband .nevtxt h2{max-width:30ch}
+@media(max-width:700px){#nextevband .nevpic{height:auto;aspect-ratio:16/10!important;background:#2B211D}#nextevband .nevpic img{object-fit:contain}#nextevband .nevfeat{grid-template-columns:minmax(0,1fr)!important}#nextevband .nevtxt{padding:24px max(5vw,16px)!important}}
 </style>
 </head>
 <body>
