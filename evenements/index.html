@@ -1076,6 +1076,20 @@ nav{max-width:calc(1600px + 10vw)}
 .engs h3{font-size:clamp(22px,1.9vw,28px);margin:0 0 12px}
 .engs p{margin:0;color:var(--soft);font-size:16.5px;line-height:1.65}
 @media(max-width:860px){.engs{grid-template-columns:minmax(0,1fr)}}
+
+/* Incubateur : boutons « Je suis incubée / mentore » plus visibles */
+.inclog{gap:14px!important;margin-top:32px!important}
+.ilog{padding:14px 28px 14px 14px!important;border:0!important;background:#392C27!important;color:#FCFBF7!important;box-shadow:0 18px 34px -20px rgba(57,44,39,.75)}
+.ilog>svg{width:46px!important;height:46px!important;padding:11px!important;background:#B18556!important;color:#FCFBF7!important}
+.ilog b{font-size:16.5px!important;color:inherit}
+.ilog small{color:rgba(252,251,247,.78)!important;font-size:13.5px!important}
+.ilog+.ilog{background:#B18556!important;color:#2A201C!important}
+.ilog+.ilog>svg{background:#392C27!important}
+.ilog+.ilog small{color:rgba(42,32,28,.78)!important}
+.ilog::after{content:"→";margin-left:6px;font-size:18px;transition:transform .35s var(--ease)}
+.ilog:hover{transform:translateY(-3px)!important;box-shadow:0 22px 40px -18px rgba(57,44,39,.8)!important}
+.ilog:hover::after{transform:translateX(4px)}
+@media(max-width:600px){.ilog{width:100%}}
 </style>
 </head>
 <body>
