@@ -583,6 +583,6 @@ function modal(html,onOk,btnSel,errSel){const d=$('#dlg');d.innerHTML=`<div clas
  if(onOk&&btnSel){const b=d.querySelector(btnSel);b.onclick=async()=>{const er=d.querySelector(errSel);if(er)er.textContent='';b.disabled=true;try{await onOk()}catch(x){if(er)er.textContent=x.message}finally{b.disabled=false}}}}
 
 </script>
-<script src="/pwshow.js" defer></script>
+<script src="/pwshow.js?v=20261201b" defer></script>
 </body>
 </html>

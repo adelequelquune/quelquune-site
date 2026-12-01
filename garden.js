@@ -67,3 +67,6 @@
       function bend(){raf=0;for(var i=0;i<PL.length;i++){var p=PL[i],dx=p.x-mx,a=0;if(Math.abs(dx)<180&&my>p.top-80){a=(dx>=0?1:-1)*(1-Math.abs(dx)/180)*16}p.g.style.transform=a?'rotate('+a.toFixed(2)+'deg)':''}}}
   };
 })();
+
+/* Aperçu sans connexion : /espace-incubateur/?apercu-jardin */
+if(/[?&]apercu-jardin\b/.test(location.search))addEventListener('load',function(){setTimeout(function(){window.qGarden&&qGarden('Khadijetou')},300)});
