@@ -2819,7 +2819,7 @@ const tone=(f,d=.09,v=.05,type='sine',at=0)=>{const a=ac();if(!a)return;const t=
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)};
 const bell=(f,v,d,at=0)=>{const a=ac();if(!a)return;const t=a.currentTime+.01+at,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)};
 const tap=v=>{const a=ac();if(!a)return;const t=a.currentTime+.005,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(300,t+.05);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.0015);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.08)};
-const sfx={click:()=>tap(.14),soft:()=>tap(.1),toggle:()=>{tone(660,.08,.04);tone(990,.12,.035,'sine',.07)},
+const sfx={click:()=>tap(.06),soft:()=>tap(.04),toggle:()=>{tone(660,.08,.04);tone(990,.12,.035,'sine',.07)},
   mic:()=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.5,.032,'sine',i*.09));tone(261.6,.9,.02,'triangle',.05)}};
 const play=k=>{if(SND)sfx[k]()};
 /* compteurs qui montent : roulement de caisse enregistreuse, puis tiroir et sonnette */
