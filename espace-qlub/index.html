@@ -25,6 +25,10 @@
 .mcard.ig .clamp.open{max-height:none}
 .mcard.ig .more{justify-self:start}
 .mcard.ig .row{justify-content:center}
+.nwt li{border-bottom:1px solid var(--line);padding:0}
+.nwt li a{display:block;padding:12px 2px;text-decoration:none;font-family:"Gelasio",Georgia,serif;font-size:17px;line-height:1.35;color:var(--ink)}
+.nwt li a:hover{text-decoration:underline;text-underline-offset:3px}
+.nwt li a::after{content:" ↗";font-size:13px;color:var(--soft)}
 </style>
 <style>
 
@@ -366,7 +370,7 @@ let ME=null,EV=[],TAB='home',POLL=null,UNREAD=0;
  const h=location.hash.slice(1);go(['home','events','messages','members','news','quiz','settings','gift'].concat(ME.role==='admin'?['gifts']:[]).includes(h)?h:'home');
  if(!ME.onboarded)onboard();
  unreadTick();setInterval(unreadTick,30000);
- if(window.QNotif)QNotif.init({rpc:(f,a)=>rpc(f,a),onHash:h=>go(h),live:async()=>{let e=[];try{e=(await rpc('qlub_events')).filter(x=>new Date(x.starts_at)>Date.now()).slice(0,3)}catch(x){}return [{title:'Prochains événements',items:e.map(x=>({t:x.title,s:fD(x.starts_at)+' · '+fT(x.starts_at)+(x.registered?' · inscrite ✓':x.seats_left>0?' · '+x.seats_left+' place'+(x.seats_left>1?'s':'')+' restante'+(x.seats_left>1?'s':''):''),href:'/espace-qlub/#events'}))}]}});
+ if(window.QNotif)QNotif.init({rpc:(f,a)=>rpc(f,a),onHash:h=>go(h),live:async()=>{let e=[],acc=[];try{e=(await rpc('qlub_events')).filter(x=>new Date(x.starts_at)>Date.now()).slice(0,3)}catch(x){}try{acc=await rpc('qlub_recent_accepts',{p_days:30})||[]}catch(x){}return [{title:'Elles ont accepté ton invitation',items:acc.map(a=>({t:a.full_name+' a accepté ton invitation',s:'Vous pouvez maintenant vous écrire.',href:'/espace-qlub/#messages',created_at:a.accepted_at,read_at:a.accepted_at}))},{title:'Prochains événements',items:e.map(x=>({t:x.title,s:fD(x.starts_at)+' · '+fT(x.starts_at)+(x.registered?' · inscrite ✓':x.seats_left>0?' · '+x.seats_left+' place'+(x.seats_left>1?'s':'')+' restante'+(x.seats_left>1?'s':''):''),href:'/espace-qlub/#events'}))}]}});
 })();
 async function unreadTick(){try{const f=await rpc('qlub_friends');const d2=$('#nav [data-t=members] .dot');if(d2){d2.textContent=f.received.length;d2.hidden=!f.received.length}}catch(e){}try{const c=await rpc('qlub_conversations');UNREAD=c.reduce((a,x)=>a+(+x.unread||0),0);const d=$('#nav [data-t=messages] .dot');if(d){d.textContent=UNREAD;d.hidden=!UNREAD}}catch(e){}}
 function go(t){TAB=t;clearInterval(POLL);history.replaceState(null,'','#'+t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));
@@ -411,7 +415,7 @@ async function home(){const [ev,near,nw,qz,sg,gf]=await Promise.all([rpc('qlub_e
  <section class="sec"><div class="sechead"><h2>Près de chez vous</h2><button class="lnk" data-go="members">Voir toutes les membres</button></div>
  ${!ME.lat?`<p class="empty">Indiquez votre ville dans vos paramètres pour découvrir les membres proches de chez vous.</p>`:near.length?`<div class="cols3">${near.slice(0,3).map(memberCard).join('')}</div>`:`<p class="empty">Aucune autre membre à moins de 30 km pour l'instant. Le Qlub grandit chaque semaine !</p>`}</section>
  <div class="grid g-main sec">
-  <section><div class="sechead"><h2>Dernières actualités</h2><button class="lnk" data-go="news">Toute la lettre</button></div>${nw.length?`<div class="news" style="grid-template-columns:minmax(0,1fr)">${nw.map(newsCard).join('')}</div>`:'<p class="empty">Les premières actualités arrivent bientôt.</p>'}</section>
+  <section><div class="sechead"><h2>Dernières actualités</h2><button class="lnk" data-go="news">Toute la lettre</button></div>${nw.length?`<ul class="list nwt" style="gap:0">${nw.map(n=>`<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a></li>`).join('')}</ul>`:'<p class="empty">Les premières actualités arrivent bientôt.</p>'}</section>
   <section><div class="sechead"><h2>Le quiz du lundi</h2></div><div class="card tile">${qz?`<h3>${esc(qz.title)}</h3><p class="soft sm">${qz.total} questions · ${qz.participants} participante${qz.participants>1?'s':''}</p>${qz.answered?`<p><b>Votre score : ${qz.score}/${qz.total}</b></p>`:''}<button class="btn" style="width:max-content" data-go="quiz">${qz.answered?'Voir les réponses':'Jouer'}</button>`:'<p class="soft">Le premier quiz arrive lundi.</p>'}</div>
   <div class="card tile" style="margin-top:18px"><h3>Le salon du Qlub</h3><p class="soft sm">Échangez avec toutes les membres, ou écrivez en privé à l'une d'elles.</p><button class="btn light" style="width:max-content" data-go="messages">Ouvrir la messagerie</button></div></section>
  </div></div>`;
