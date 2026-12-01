@@ -316,6 +316,7 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
   </nav></div>
 </header>
 <main id="app"><div class="loading"><img src="img/q-brun.png" alt="Chargement"></div></main>
+<script src="/notif.js?v=20261201"></script>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -355,6 +356,7 @@ let ME=null,EV=[],TAB='home',POLL=null,UNREAD=0;
  const h=location.hash.slice(1);go(['home','events','messages','members','news','quiz','settings','gift'].concat(ME.role==='admin'?['gifts']:[]).includes(h)?h:'home');
  if(!ME.onboarded)onboard();
  unreadTick();setInterval(unreadTick,30000);
+ if(window.QNotif)QNotif.init({rpc:(f,a)=>rpc(f,a),onHash:h=>go(h),live:async()=>{let e=[];try{e=(await rpc('qlub_events')).filter(x=>new Date(x.starts_at)>Date.now()).slice(0,3)}catch(x){}return [{title:'Prochains événements',items:e.map(x=>({t:x.title,s:fD(x.starts_at)+' · '+fT(x.starts_at)+(x.registered?' · inscrite ✓':x.seats_left>0?' · '+x.seats_left+' place'+(x.seats_left>1?'s':'')+' restante'+(x.seats_left>1?'s':''):''),href:'/espace-qlub/#events'}))}]}});
 })();
 async function unreadTick(){try{const f=await rpc('qlub_friends');const d2=$('#nav [data-t=members] .dot');if(d2){d2.textContent=f.received.length;d2.hidden=!f.received.length}}catch(e){}try{const c=await rpc('qlub_conversations');UNREAD=c.reduce((a,x)=>a+(+x.unread||0),0);const d=$('#nav [data-t=messages] .dot');if(d){d.textContent=UNREAD;d.hidden=!UNREAD}}catch(e){}}
 function go(t){TAB=t;clearInterval(POLL);history.replaceState(null,'','#'+t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));

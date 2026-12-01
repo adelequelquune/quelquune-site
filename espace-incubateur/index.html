@@ -251,6 +251,7 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
   </div>
 </header>
 <main id="app"><div class="loading"><img src="img/q-brun.png" alt="Chargement"></div></main>
+<script src="/notif.js?v=20261201"></script>
 <div class="wrap"><footer>Espace privé réservé aux incubées, mentores et à l'équipe Quelqu'UNE. Une question : <a href="mailto:contact@quelquune.com">contact@quelquune.com</a></footer></div>
 <dialog id="dlg"><div class="in" id="dlgin"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -385,7 +386,7 @@ function ring(p){const r=50,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0
 function animate(){requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll('.fgc[data-off]').forEach(e=>e.style.strokeDashoffset=e.dataset.off);document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w)}))}
 
 function renderLogin(msg){
- VIEW=null;ME=null;setWho();
+ VIEW=null;ME=null;setWho();if(window.QNotif)QNotif.destroy();
  app.innerHTML=`<div class="login"><form class="card reveal" id="lf" novalidate>
   <div class="lock" id="lock"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="shackle" d="M10 14V10a6 6 0 0 1 12 0v4"/><rect x="7" y="14" width="18" height="13" rx="3"/><circle cx="16" cy="20.5" r="1.6" fill="currentColor"/></svg></div>
   <h1 style="font-size:34px">${ROLEQ==='mentor'?'Espace mentore':ROLEQ==='incubee'?'Espace incubée':'Espace incubateur'}</h1>
@@ -408,6 +409,7 @@ async function boot(){
  try{const p=await DB.get('profiles','id=eq.'+S.uid);ME=p[0];setWho();
   if(!ME||ME.role==='none'){app.innerHTML=`<div class="login"><div class="card"><h2>Compte en attente</h2><p class="soft" style="margin-top:10px">Votre compte n'a pas encore d'accès. Écrivez à <a href="mailto:contact@quelquune.com">contact@quelquune.com</a>.</p></div></div>`;return}
   if(window.__justIn&&window.qGarden&&document.getElementById('gbed')){window.__justIn=0;qGarden(String(ME.full_name||'').trim().split(/\s+/)[0])}else if(window.qGardenStop)qGardenStop();
+  if(window.QNotif&&!DEMO)QNotif.init({rpc:(f,a)=>DB.rpc(f,a),live:notifLive});
   if(ME.role==='incubee')return showIncubee(ME.id);
   if(ME.role==='mentor')return showMentor();
   return showAdmin();
@@ -423,7 +425,7 @@ async function showIncubee(id,from){
  if(!d||!d.profile){app.innerHTML='<div class="wrap"><p class="empty sec">Incubée introuvable.</p></div>';return}
  d.ev=(ev||[]).filter(e=>evEnd(e)>Date.now()-2*864e5);
  d.comp={list:(cl&&cl.length)?cl:(DEMO?COMP_FALLBACK:[]),self:{},val:{}};(cs||[]).forEach(r=>d.comp.self[r.competency_id]=r);(cv||[]).forEach(r=>d.comp.val[r.competency_id]=r);
- d.myMtg=mm||[];
+ d.myMtg=mm||[];if(ME.id===id)window.__LASTD=d;
  renderIncubee(d,from);
 }
 function renderIncubee(d,from){setTimeout(()=>{const z=document.getElementById('resslot');if(z&&!z.dataset.f){z.dataset.f=1;resBlock().then(h=>{z.innerHTML=h})}},0);
@@ -569,6 +571,30 @@ function card(x){const sc=sumScore(x);const ns=Math.max(x.nsteps||4,1);const st=
  <p class="sm"><b>Étape ${st}/${ns}</b>${x.step_title?' · '+esc(x.step_title):''}</p><div class="mini"><i style="width:${pct}%"></i></div>
  <p class="soft sm">${sc.pts} pts · niveau ${esc(sc.lvl.n)} · ${x.obj_done}/${x.obj_total} objectifs</p>
  <div class="row" style="margin-top:10px">${x.todo?`<span class="tag warn">${x.todo} carnet${x.todo>1?'s':''} à remplir</span>`:'<span class="tag ok">Carnets à jour</span>'}${x.next_meeting?`<span class="tag">Prochaine rencontre : ${new Date(x.next_meeting).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span>`:''}${x.pending?`<span class="tag warn">${x.pending} invitation${x.pending>1?'s':''} en attente</span>`:''}</div></button>`}
+
+
+/* --- Contenu « en direct » de la cloche de notifications --- */
+async function notifLive(){
+ const out=[];const now=Date.now();
+ let ev=[];try{ev=(await DB.get('private_events','order=starts_at.asc')).filter(e=>new Date(e.starts_at)>now).slice(0,3)}catch(e){}
+ const evSec={title:'Prochains événements',items:ev.map(e=>({t:e.title,s:fmtD(e.starts_at)+' · '+fmtT(e.starts_at),href:'/espace-incubateur/'}))};
+ if(ME.role==='incubee'){
+  let d=window.__LASTD;
+  if(!d){try{d=await loadIncubee(ME.id);const [cl,cs,cv]=await Promise.all([DB.get('competencies','order=step.asc,position.asc'),DB.get('competency_self','incubee_id=eq.'+ME.id),DB.get('competency_validation','incubee_id=eq.'+ME.id)]);d.comp={list:cl||[],self:{},val:{}};(cs||[]).forEach(r=>d.comp.self[r.competency_id]=r);(cv||[]).forEach(r=>d.comp.val[r.competency_id]=r)}catch(e){d=null}}
+  if(d){const B=score(d).badges.filter(b=>!b.ok).slice(0,4);out.push({title:'Prochains badges à conquérir',items:B.map(b=>({t:b.i+' '+b.t,s:HOWTO[b.t]||'',href:'/espace-incubateur/?role=incubee'}))})}
+  out.push(evSec);
+ }else if(ME.role==='mentor'||ME.role==='admin'){
+  try{const [list,mt,cs,cv]=await Promise.all([DB.rpc('overview'),DB.get('meetings',(ME.role==='mentor'?'mentor_id=eq.'+ME.id+'&':'')+'order=starts_at.asc').catch(()=>[]),DB.get('competency_self','select=incubee_id,competency_id').catch(()=>[]),DB.get('competency_validation','select=incubee_id,competency_id').catch(()=>[])]);
+   const items=[];list.forEach(x=>{const nm=first(x.full_name);const up=(mt||[]).find(m=>m.incubee_id===x.id&&new Date(m.starts_at)>now);
+    const wait=(cs||[]).filter(r=>r.incubee_id===x.id&&!(cv||[]).some(v=>v.incubee_id===x.id&&v.competency_id===r.competency_id)).length;
+    if(wait)items.push({t:nm+' attend ta validation',s:wait+' compétence'+(wait>1?'s':'')+' auto-évaluée'+(wait>1?'s':'')+' à valider',href:'/espace-incubateur/?role=mentor'});
+    items.push(up?{t:'Prochaine rencontre avec '+nm,s:fmtD(up.starts_at)+' · '+fmtT(up.starts_at),href:'/espace-incubateur/?role=mentor'}:{t:'Planifier une rencontre avec '+nm,s:'Étape '+(x.current_step||1)+' · '+(x.step_title||''),href:'/espace-incubateur/?role=mentor'})});
+   out.push({title:'Prochaine étape de ton accompagnement',items:items.slice(0,6)})}catch(e){}
+  out.push(evSec);
+ }
+ return out;
+}
+const HOWTO={'Première rencontre':'Participe à ta première rencontre avec ta mentore.','Premier carnet':'Note ce que tu as appris après une rencontre.','5 carnets remplis':'Continue ton carnet après chaque rencontre.','Carnet en 48 h':'Remplis ton carnet dans les 48 h qui suivent une rencontre.','Premier dépôt':'Dépose un premier travail dans ton espace.','5 objectifs atteints':'Coche tes objectifs au fur et à mesure.','3 semaines d\'affilée':'Agis dans ton espace chaque semaine.','Première étape validée':'Fais valider l\'étape 1 par ta mentore.','Mi-parcours':'Atteins la moitié du parcours.','Dernière ligne droite':'Arrive à la dernière étape.','Parcours terminé':'Atteins tous les objectifs de la dernière étape.','Auto-évaluation de l\'étape':'Évalue-toi sur les 5 compétences de ton étape.','Première compétence validée':'Ta mentore valide une première compétence.','Une étape entièrement validée':'Toutes les compétences d\'une étape validées.'};
 
 /* --- Grille de compétences (auto-évaluation de l'incubée / validation de la mentore, enregistrées séparément) --- */
 function compSection(d){
