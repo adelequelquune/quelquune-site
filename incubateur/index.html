@@ -2361,14 +2361,14 @@ const EMBED=/^https?:$/.test(location.protocol)&&!/claude|anthropic/i.test(locat
 const tally=(id,q)=>{const f=document.createElement('iframe');f.src=`https://tally.so/embed/${id}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1${q||''}`;f.title='Formulaire Quelqu\'UNE';f.loading='lazy';f.width='100%';f.height='560';f.style.border='0';return f};
 const loadTally=()=>{if(window.Tally||document.getElementById('tjs'))return;const sc=document.createElement('script');sc.id='tjs';sc.src='https://tally.so/widgets/embed.js';sc.onload=()=>window.Tally&&Tally.loadEmbeds();document.body.appendChild(sc)};
 const jb2=document.getElementById('jbtn');
-const syncJ=()=>{jb2.href=`${LINKS.early}?email=${encodeURIComponent(jm.value.trim())}`};
+const syncJ=()=>{jb2.href=`${LINKS.early}?email=${encodeURIComponent(jm.value.trim())}${window.QPAR?'&parrain='+encodeURIComponent(window.QPAR):''}`};
 jm.addEventListener('input',syncJ);syncJ();
 jb2.target='_blank';jb2.rel='noopener';
 const checkJ=()=>{je.textContent='';jm.removeAttribute('aria-invalid');
   if(!ok(jm.value)){je.textContent='Indiquez une adresse e-mail valide.';jm.setAttribute('aria-invalid','true');jm.focus();return false}
   if(!jc.checked){je.textContent='Merci d\'accepter les conditions générales pour continuer.';jc.focus();return false}return true};
 jb2.addEventListener('click',e=>{if(!checkJ()){e.preventDefault();return}
-  if(EMBED){e.preventDefault();const box=document.getElementById('giftemb');box.innerHTML='';box.appendChild(tally('WJRW4e','&email='+encodeURIComponent(jm.value.trim())));box.hidden=false;document.getElementById('jgo').hidden=true;loadTally();box.scrollIntoView({block:'start'})}});
+  if(EMBED){e.preventDefault();const box=document.getElementById('giftemb');box.innerHTML='';box.appendChild(tally('WJRW4e','&email='+encodeURIComponent(jm.value.trim())+(window.QPAR?'&parrain='+encodeURIComponent(window.QPAR):'')));box.hidden=false;document.getElementById('jgo').hidden=true;loadTally();box.scrollIntoView({block:'start'})}});
 jf.addEventListener('submit',e=>{e.preventDefault();if(checkJ())jb2.click()});
 if(EMBED&&!isOpen()){const pb=document.getElementById('prebtn'),pe=document.getElementById('preemb');pb.hidden=true;pe.appendChild(tally('GeRpPQ'));pe.hidden=false;loadTally()}
 }
@@ -2377,8 +2377,9 @@ if(EMBED&&!isOpen()){const pb=document.getElementById('prebtn'),pe=document.getE
  const rp=(f,b)=>fetch(RU+f,{method:'POST',keepalive:true,headers:{apikey:RK,Authorization:'Bearer '+RK,'Content-Type':'application/json'},body:JSON.stringify(b)});
  let code=null;try{const q=new URLSearchParams(location.search).get('parrain');if(q&&/^[A-Za-z]{1,12}-[A-Za-z0-9]{4}$/.test(q)){code=q.toUpperCase();localStorage.setItem('q_parrain',JSON.stringify({c:code,t:Date.now()}))}else{const s=JSON.parse(localStorage.getItem('q_parrain')||'null');if(s&&Date.now()-s.t<60*864e5)code=s.c}}catch(e){}
  if(code){rp('qlub_referral_check',{p_code:code}).then(r=>r.json()).then(j=>{if(!j||!j.ok)return;const f=document.getElementById('joinf');if(!f||document.getElementById('jinvite'))return;
+  window.QPAR=code;const jmi=document.getElementById('jmail');if(jmi)jmi.dispatchEvent(new Event('input'));
   const d=document.createElement('div');d.id='jinvite';d.setAttribute('role','note');d.style.cssText='margin:0 0 18px;padding:14px 18px;border:1px solid var(--line,#d6c7b0);border-left:3px solid #B18556;border-radius:10px;background:#FCFBF7;line-height:1.5';
-  const b=document.createElement('b');b.textContent=j.prenom+' vous invite à rejoindre The Qlub.';const s=document.createElement('span');s.style.cssText='display:block;font-size:14px;opacity:.8';s.textContent='Vous entrez dans le cercle par la recommandation d\'une membre.';d.append(b,s);
+  const b=document.createElement('b');b.textContent=j.prenom+' vous invite à rejoindre The Qlub.';const s=document.createElement('span');s.style.cssText='display:block;font-size:14px;opacity:.8';s.textContent='Votre premier mois est offert : il s\'appliquera automatiquement au moment du paiement.';d.append(b,s);
   f.insertBefore(d,f.firstChild);}).catch(()=>{})}
  const jb=document.getElementById('jbtn'),jm=document.getElementById('jmail');
  if(jb&&jm)jb.addEventListener('click',()=>{const em=jm.value.trim();if(code&&/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)&&document.getElementById('jcgu').checked)rp('qlub_referral_track',{p_code:code,p_email:em}).catch(()=>{})},true);

@@ -409,7 +409,7 @@ async function home(){const [ev,near,nw,qz,sg,gf]=await Promise.all([rpc('qlub_e
  app.innerHTML=`<div class="wrap reveal">
  ${top?evHero(top):`<section class="card dark sec"><span class="kicker">THE QLUB</span><h1 style="margin-top:10px">Bonjour ${esc(first(ME.full_name))} !</h1><p class="soft" style="margin-top:10px">Aucun événement à venir pour le moment. Revenez bientôt.</p></section>`}
  ${giftCard(gf)}
- <section class="card sec gcard"><div class="gico" aria-hidden="true">🤎</div><div><h2>Invitez une femme de votre entourage</h2><p class="soft sm">Le Qlub grandit par recommandation. Partagez votre lien personnel de parrainage.</p></div><button class="btn light sm" data-go="parrainage">Mon lien de parrainage</button></section>
+ <section class="card sec gcard"><div class="gico" aria-hidden="true">🤎</div><div><h2>Invitez une femme de votre entourage</h2><p class="soft sm">Son premier mois est offert, et vous gagnez -10 % sur votre mensualité par filleule.</p></div><button class="btn light sm" data-go="parrainage">Mon lien de parrainage</button></section>
  ${mine.slice(1).concat(open.filter(e=>e!==top)).length?`<section class="sec"><div class="sechead"><h2>Aussi à l'agenda</h2><button class="lnk" data-go="events">Voir le calendrier</button></div><div class="cols3">${mine.slice(1).concat(open.filter(e=>e!==top)).slice(0,3).map(e=>`<div class="mcard"><span class="lbl">${e.registered?'Inscrite':'Ouvert aux membres'}</span><h3>${esc(e.title)}</h3><p class="soft sm">${esc(fD(e.starts_at))} · ${esc(fT(e.starts_at))}</p>${e.registered?'':regBlock(e)}</div>`).join('')}</div></section>`:''}
  ${!ME.avatar_url?`<section class="card sec phset">${avH(ME,'width:56px;height:56px;font-size:18px')}<div><b>Ajoutez votre photo</b><p class="soft sm">Les membres vous reconnaîtront plus facilement.</p></div><button class="btn light sm" data-go="settings">Ajouter ma photo</button></section>`:''}
  ${sg.length?`<section class="sec"><div class="sechead"><h2>Profils suggérés pour vous</h2><span class="soft sm">Renouvelés chaque semaine</span></div><div class="cols3">${sg.map(memberCard).join('')}</div></section>`:''}
@@ -424,11 +424,16 @@ async function home(){const [ev,near,nw,qz,sg,gf]=await Promise.all([rpc('qlub_e
 
 /* ===== parrainage ===== */
 async function parrainage(){const r=await rpc('qlub_referral');const url='https://quelquune.com/devenir-membre/?parrain='+encodeURIComponent(r.code);
- const msg='Je fais partie du Qlub, le cercle privé de Quelqu\'UNE pour les femmes de la diaspora africaine. Je t\'invite à nous rejoindre : '+url;
+ const msg='Je fais partie du Qlub, le cercle privé de Quelqu\'UNE pour les femmes de la diaspora africaine. Je t\'invite à nous rejoindre, ton premier mois est offert : '+url;
  const f=r.filleules||[];
  app.innerHTML=`<div class="wrap reveal">
  <section class="card dark sec"><span class="kicker">PARRAINAGE</span><h1 style="margin-top:10px">Faites entrer une femme de votre entourage dans le Qlub.</h1>
- <p class="soft" style="margin-top:12px;max-width:620px">Le Qlub grandit par recommandation. Partagez votre lien personnel : la personne que vous invitez verra que c'est vous qui l'invitez, et vous serez prévenue dès qu'elle aura rejoint le cercle.</p></section>
+ <p class="soft" style="margin-top:12px;max-width:620px">Le Qlub grandit par recommandation. Partagez votre lien personnel : la personne que vous invitez verra que l'invitation vient de vous.</p></section>
+ <section class="sec cols3" style="gap:16px">
+  <div class="card tile"><span class="lbl">Pour votre invitée</span><h3>Son premier mois offert</h3><p class="soft sm">Appliqué automatiquement au paiement. Son Welcome Gift part après son premier mois payé.</p></div>
+  <div class="card tile"><span class="lbl">Pour vous</span><h3>-10 % par filleule</h3><p class="soft sm">Sur votre prochaine mensualité, dès que votre filleule a payé son premier mois. Jusqu'à 9 filleules par mois, soit -90 %.</p></div>
+  <div class="card tile"><span class="lbl">Ce mois-ci</span><h3>${r.reduction_mois?'-'+r.reduction_mois+' %':'Aucune réduction'}</h3><p class="soft sm">${r.reduction_mois?'Votre réduction parrainage du mois.':'Votre première filleule vous rapporte -10 %.'}</p></div>
+ </section>
  <section class="card sec"><h2>Votre lien personnel</h2>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><input id="reflink" readonly value="${esc(url)}" style="flex:1;min-width:240px;font-size:15px;background:#FCFBF7" aria-label="Votre lien de parrainage">
  <button class="btn" id="refcopy">Copier le lien</button></div>
@@ -438,7 +443,7 @@ async function parrainage(){const r=await rpc('qlub_referral');const url='https:
  <a class="btn light sm" href="mailto:?subject=${encodeURIComponent('Je t\'invite à rejoindre The Qlub')}&body=${encodeURIComponent(msg)}">Partager par e-mail</a>
  ${navigator.share?'<button class="btn light sm" id="refshare">Autres applications</button>':''}</div></section>
  <section class="sec"><div class="sechead"><h2>Vos filleules</h2></div>
- ${f.length?`<ul class="list">${f.map(x=>`<li><b>${esc(x.prenom)}</b> <span class="soft sm">· membre depuis le ${esc(fS(x.since))}</span></li>`).join('')}</ul>`:'<p class="empty">Aucune filleule pour le moment. Votre première invitation est à un message près.</p>'}</section>
+ ${f.length?`<ul class="list">${f.map(x=>`<li><b>${esc(x.prenom)}</b> <span class="soft sm">· membre depuis le ${esc(fS(x.since))}${x.active?' · réduction acquise ✓':' · mois offert en cours'}</span></li>`).join('')}</ul>`:'<p class="empty">Aucune filleule pour le moment. Votre première invitation est à un message près.</p>'}</section>
  </div>`;
  $('#refcopy').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch(e){const i=$('#reflink');i.select();document.execCommand('copy')}toast('Lien copié')};
  const sh=$('#refshare');if(sh)sh.onclick=()=>navigator.share({title:'The Qlub by Quelqu\'UNE',text:msg.replace(' : '+url,''),url}).catch(()=>{});
