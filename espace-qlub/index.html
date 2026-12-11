@@ -326,7 +326,7 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
     <div class="who" id="who" hidden><span class="av" id="whoav"></span><span id="whoname"></span><button class="lnk" id="logout" type="button">Se déconnecter</button></div>
   </div>
   <div class="wrap"><nav class="nav" id="nav" aria-label="Espace membre" hidden>
-    <button data-t="home">Accueil</button><button data-t="events">Événements</button><button data-t="messages">Messagerie<span class="dot" hidden></span></button><button data-t="members">Membres<span class="dot" hidden></span></button><button data-t="news">Actualités</button><button data-t="quiz">Quiz</button><button data-t="parrainage">Parrainage</button><button data-t="settings">Paramètres</button>
+    <button data-t="home">Accueil</button><button data-t="events">Événements</button><button data-t="messages">Messagerie<span class="dot" hidden></span></button><button data-t="members">Membres<span class="dot" hidden></span></button><button data-t="news">Actualités</button><button data-t="quiz">Quiz</button><button data-t="activites">Suggestions d'activité</button><button data-t="parrainage">Parrainage</button><button data-t="settings">Paramètres</button>
   </nav></div>
 </header>
 <main id="app"><div class="loading"><img src="img/q-brun.png" alt="Chargement"></div></main>
@@ -367,27 +367,28 @@ let ME=null,EV=[],TAB='home',POLL=null,UNREAD=0;
  $('#nav').hidden=false;$('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)go(b.dataset.t)});
  $('#logout').onclick=()=>{saveS(null);location.href='/'};
  if(ME.role==='admin'){const b=document.createElement('button');b.dataset.t='gifts';b.textContent='Welcome Gifts';$('#nav').appendChild(b)}
- const h=location.hash.slice(1);go(['home','events','messages','members','news','quiz','parrainage','settings','gift'].concat(ME.role==='admin'?['gifts']:[]).includes(h)?h:'home');
+ const h=location.hash.slice(1);go(['home','events','messages','members','news','quiz','activites','parrainage','settings','gift'].concat(ME.role==='admin'?['gifts']:[]).includes(h)?h:'home');
  if(!ME.onboarded)onboard();
  unreadTick();setInterval(unreadTick,30000);
- if(window.QNotif)QNotif.init({rpc:(f,a)=>rpc(f,a),onHash:h=>go(h),live:async()=>{let e=[],acc=[];try{e=(await rpc('qlub_events')).filter(x=>new Date(x.starts_at)>Date.now()).slice(0,3)}catch(x){}try{acc=await rpc('qlub_recent_accepts',{p_days:30})||[]}catch(x){}return [{title:'Elles ont accepté ton invitation',items:acc.map(a=>({t:a.full_name+' a accepté ton invitation',s:'Vous pouvez maintenant vous écrire.',href:'/espace-qlub/#messages',created_at:a.accepted_at,read_at:a.accepted_at}))},{title:'Prochains événements',items:e.map(x=>({t:x.title,s:fD(x.starts_at)+' · '+fT(x.starts_at)+(x.registered?' · inscrite ✓':x.seats_left>0?' · '+x.seats_left+' place'+(x.seats_left>1?'s':'')+' restante'+(x.seats_left>1?'s':''):''),href:'/espace-qlub/#events'}))}]}});
+ if(window.QNotif)QNotif.init({rpc:(f,a)=>rpc(f,a),onHash:h=>go(h),live:async()=>{let e=[],acc=[];try{e=(await rpc('qlub_events')).filter(x=>new Date(x.starts_at)>Date.now()).slice(0,3)}catch(x){}try{acc=await rpc('qlub_recent_accepts',{p_days:30})||[]}catch(x){}return [{title:'Elles ont accepté ton invitation',items:acc.map(a=>({t:a.full_name+' a accepté ton invitation',s:'Vous pouvez maintenant vous écrire.',href:'/espace-qlub/#messages',created_at:a.accepted_at,read_at:a.accepted_at}))},{title:'Prochains événements',items:e.map(x=>({t:x.title,s:fD(x.starts_at)+' · '+fT(x.starts_at)+(x.registered?' · inscrite ✓':x.qlub_capacity==null?'':x.seats_left>0?' · '+x.seats_left+' place'+(x.seats_left>1?'s':'')+' restante'+(x.seats_left>1?'s':''):''),href:'/espace-qlub/#events'}))}]}});
 })();
 async function unreadTick(){try{const f=await rpc('qlub_friends');const d2=$('#nav [data-t=members] .dot');if(d2){d2.textContent=f.received.length;d2.hidden=!f.received.length}}catch(e){}try{const c=await rpc('qlub_conversations');UNREAD=c.reduce((a,x)=>a+(+x.unread||0),0);const d=$('#nav [data-t=messages] .dot');if(d){d.textContent=UNREAD;d.hidden=!UNREAD}}catch(e){}}
 function go(t){TAB=t;clearInterval(POLL);history.replaceState(null,'','#'+t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));
  app.innerHTML='<div class="loading"><img src="img/q-brun.png" alt="Chargement"></div>';window.scrollTo(0,0);
- ({home,events,messages,members,news,quiz,parrainage,settings,gift,gifts})[t]().catch(e=>{app.innerHTML=`<div class="wrap sec"><p class="empty">${esc(e.message)}</p></div>`})}
+ ({home,events,messages,members,news,quiz,activites,parrainage,settings,gift,gifts})[t]().catch(e=>{app.innerHTML=`<div class="wrap sec"><p class="empty">${esc(e.message)}</p></div>`})}
 
 /* ===== cartes événement ===== */
 function evHero(e){const d=new Date(e.starts_at),ms=d-Date.now(),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);
  const day=d.toLocaleDateString('fr-FR',{day:'numeric',...TZ}),mon=d.toLocaleDateString('fr-FR',{month:'short',...TZ});
  return `<section class="card dark sec"><div class="hero"><div class="bigd"><div><b>${day}</b><small>${esc(mon)}</small></div></div><div style="display:grid;gap:12px">
  <span class="kicker">${e.registered?'VOUS ÊTES INSCRITE':'PROCHAIN ÉVÉNEMENT DU QLUB'}</span><h1 style="font-size:clamp(28px,3.6vw,42px)">${esc(e.title)}</h1>
- <p class="soft">${esc(fD(e.starts_at))} · ${esc(fT(e.starts_at))} · en ligne</p>
+ <p class="soft">${esc(fD(e.starts_at))} · ${esc(fT(e.starts_at))} · ${esc(e.location||'en ligne')}</p>
  ${ms>0?`<div class="cd"><span><b>${dd}</b>jour${dd>1?'s':''}</span><span><b>${hh}</b>h</span><span>avant le début</span></div>`:''}</div></div>
  <div style="display:grid;gap:14px;margin-top:20px">${isNW(e)&&new Date(e.starts_at)>Date.now()?NETW:''}
  ${e.registered?(e.join_url?`<div class="zoom"><a class="btn gold" style="width:max-content" href="${esc(e.join_url)}" target="_blank" rel="noopener">Rejoindre la réunion Zoom</a><span class="soft">ID de réunion : <span class="code">${esc(e.zoom_id||'')}</span> · Code secret : <span class="code">${esc(e.zoom_code||'')}</span></span></div>`:'<p class="soft">Le lien de connexion apparaîtra ici avant l\'événement.</p>')
  :regBlock(e,true)}</div></section>`}
-function regBlock(e,dark){const full=e.seats_left<=0;if(ME.role==='admin')return `<p class="${dark?'soft':''} sm">${e.qlub_capacity-e.seats_left}/${e.qlub_capacity} places prises par les membres.</p>`;
+function regBlock(e,dark){const full=e.seats_left<=0;if(ME.role==='admin'&&e.qlub_capacity==null)return `<p class="${dark?'soft':''} sm">Inscriptions ouvertes, sans limite de places.</p>`;if(ME.role==='admin')return `<p class="${dark?'soft':''} sm">${e.qlub_capacity-e.seats_left}/${e.qlub_capacity} places prises par les membres.</p>`;
+ if(e.qlub_capacity==null)return `<button class="btn ${dark?'gold':''}" style="width:max-content" data-reg="${esc(e.id)}">Je m'inscris</button>`;
  return full?`<p style="font-weight:600">Complet : les ${e.qlub_capacity} places sont prises.</p>`:`<p style="font-weight:600">${e.seats_left} place${e.seats_left>1?'s':''} restante${e.seats_left>1?'s':''} sur ${e.qlub_capacity}</p><button class="btn ${dark?'gold':''}" style="width:max-content" data-reg="${esc(e.id)}">Je m'inscris</button>`}
 function bindReg(root){root.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>regForm(EV.find(x=>x.id===b.dataset.reg)))}
 function regForm(e){const n=String(ME.full_name||'').trim().split(/\s+/),fn=n.shift()||'',ln=n.join(' ');
@@ -402,13 +403,14 @@ function regForm(e){const n=String(ME.full_name||'').trim().split(/\s+/),fn=n.sh
   modal(`<h2>C'est confirmé !</h2><p style="margin:10px 0 16px">Votre inscription est enregistrée. Un e-mail de confirmation part vers <b>${esc(ME.email)}</b>.</p>${isNW(e)?NETW:''}<p style="margin-top:16px"><button class="btn" onclick="document.getElementById('dlg').close()">Fermer</button></p>`);go(TAB)},'#rgo','#rerr')}
 
 /* ===== accueil ===== */
-async function home(){const [ev,near,nw,qz,sg,gf]=await Promise.all([rpc('qlub_events'),ME.lat?rpc('qlub_nearby',{p_km:30}):Promise.resolve([]),rpc('qlub_news',{p_limit:3}),rpc('qlub_quiz'),rpc('qlub_suggestions',{p_limit:3}).catch(()=>[]),rpc('qlub_gift').catch(()=>null)]);EV=ev;
+async function home(){const [ev,near,nw,qz,sg,gf,ac]=await Promise.all([rpc('qlub_events'),ME.lat?rpc('qlub_nearby',{p_km:30}):Promise.resolve([]),rpc('qlub_news',{p_limit:3}),rpc('qlub_quiz'),rpc('qlub_suggestions',{p_limit:3}).catch(()=>[]),rpc('qlub_gift').catch(()=>null),rpc('qlub_activities').catch(()=>[])]);EV=ev;const poll=(ac||[]).find(a=>a.status==='sondage'&&!a.mine);
  const fut=ev.filter(e=>new Date(e.ends_at||new Date(e.starts_at).getTime()+72e5)>Date.now());
  const mine=fut.filter(e=>e.registered),open=fut.filter(e=>!e.registered);
  const top=mine[0]||open[0];
  app.innerHTML=`<div class="wrap reveal">
  ${top?evHero(top):`<section class="card dark sec"><span class="kicker">THE QLUB</span><h1 style="margin-top:10px">Bonjour ${esc(first(ME.full_name))} !</h1><p class="soft" style="margin-top:10px">Aucun événement à venir pour le moment. Revenez bientôt.</p></section>`}
  ${giftCard(gf)}
+ ${poll?`<section class="card sec gcard hot"><div class="gico" aria-hidden="true">⛸️</div><div><h2>${esc(poll.title)}</h2><p class="soft sm">${poll.starts_at?esc(fD(poll.starts_at))+' · '+esc(fT(poll.starts_at))+' · ':''}${poll.free?'gratuit pour les membres · ':''}seriez-vous disponible ?</p></div><button class="btn sm" data-go="activites">Je réponds</button></section>`:''}
  <section class="card sec gcard"><div class="gico" aria-hidden="true">🤎</div><div><h2>Invitez une femme de votre entourage</h2><p class="soft sm">Son premier mois est offert, et vous gagnez -10 % sur votre mensualité par filleule.</p></div><button class="btn light sm" data-go="parrainage">Mon lien de parrainage</button></section>
  ${mine.slice(1).concat(open.filter(e=>e!==top)).length?`<section class="sec"><div class="sechead"><h2>Aussi à l'agenda</h2><button class="lnk" data-go="events">Voir le calendrier</button></div><div class="cols3">${mine.slice(1).concat(open.filter(e=>e!==top)).slice(0,3).map(e=>`<div class="mcard"><span class="lbl">${e.registered?'Inscrite':'Ouvert aux membres'}</span><h3>${esc(e.title)}</h3><p class="soft sm">${esc(fD(e.starts_at))} · ${esc(fT(e.starts_at))}</p>${e.registered?'':regBlock(e)}</div>`).join('')}</div></section>`:''}
  ${!ME.avatar_url?`<section class="card sec phset">${avH(ME,'width:56px;height:56px;font-size:18px')}<div><b>Ajoutez votre photo</b><p class="soft sm">Les membres vous reconnaîtront plus facilement.</p></div><button class="btn light sm" data-go="settings">Ajouter ma photo</button></section>`:''}
@@ -421,6 +423,34 @@ async function home(){const [ev,near,nw,qz,sg,gf]=await Promise.all([rpc('qlub_e
   <div class="card tile" style="margin-top:18px"><h3>Le salon du Qlub</h3><p class="soft sm">Échangez avec toutes les membres, ou écrivez en privé à l'une d'elles.</p><button class="btn light" style="width:max-content" data-go="messages">Ouvrir la messagerie</button></div></section>
  </div></div>`;
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));bindReg(app);bindContact(app)}
+
+/* ===== suggestions d'activité ===== */
+const ANS=[['oui','Je suis disponible'],['peut-etre','Peut-être'],['non','Pas disponible']];
+async function activites(){const L=await rpc('qlub_activities');
+ const card=a=>{const d=a.starts_at?new Date(a.starts_at):null;
+  return `<section class="card sec" style="display:grid;gap:12px">
+   <span class="lbl">${a.status==='sondage'?'Proposition du Qlub · donnez vos disponibilités':a.status==='confirmee'?'Activité confirmée':'Suggestion de '+esc(a.proposed_by||'une membre')}</span>
+   <h2 style="font-size:24px">${esc(a.title)}</h2>
+   ${d?`<p style="font-weight:600">${esc(fD(a.starts_at))} · ${esc(fT(a.starts_at))}${a.location?' · '+esc(a.location):''}</p>`:''}
+   ${a.free?'<p><span class="lbl" style="background:#eef3e9;color:#3d5a2e;padding:3px 10px;border-radius:999px">Gratuit pour les membres</span></p>':''}
+   ${a.description?`<p class="soft">${esc(a.description)}</p>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap" role="group" aria-label="Ma disponibilité">${ANS.map(([k,l])=>`<button class="btn ${a.mine===k?'':'light'} sm" data-vote="${esc(a.id)}" data-a="${k}" aria-pressed="${a.mine===k}">${a.mine===k?'✓ ':''}${l}</button>`).join('')}</div>
+   <p class="soft sm">${a.yes} disponible${a.yes>1?'s':''} · ${a.maybe} peut-être · ${a.no} pas disponible${a.no>1?'s':''}</p>
+   ${a.voters&&a.voters.length?`<details><summary class="sm" style="cursor:pointer">Voir les réponses (admin)</summary><ul class="list sm">${a.voters.map(v=>`<li>${esc(v.name)} : ${esc((ANS.find(x=>x[0]===v.answer)||[,''])[1])}</li>`).join('')}</ul></details>`:''}
+  </section>`};
+ app.innerHTML=`<div class="wrap reveal">
+ <section class="card dark sec"><span class="kicker">SUGGESTIONS D'ACTIVITÉ</span><h1 style="margin-top:10px">Ce que nous ferons ensemble, c'est vous qui le dites.</h1>
+ <p class="soft" style="margin-top:12px;max-width:620px">Indiquez vos disponibilités pour les activités proposées, et suggérez les vôtres. Répondre ne vous engage à rien tant que l'activité n'est pas confirmée.</p></section>
+ ${L.length?L.map(card).join(''):'<p class="empty sec">Aucune activité pour le moment. Soyez la première à en proposer une !</p>'}
+ <section class="card sec"><h2>Proposer une activité</h2><p class="soft sm" style="margin:6px 0 14px">Une sortie, un atelier, un sport, une visite… Adèle reçoit votre idée et la soumet aux membres.</p>
+ <div class="form"><label>Votre idée<input id="sgt" maxlength="120" placeholder="Ex. : Brunch et visite d'exposition"></label>
+ <label>Quelques détails <span class="soft">(facultatif)</span><textarea id="sgd" maxlength="1500" placeholder="Lieu, période, budget envisagé…"></textarea></label>
+ <p class="err" id="sge" role="alert"></p><button class="btn" id="sgo" style="width:max-content">Envoyer ma suggestion</button></div></section>
+ </div>`;
+ app.querySelectorAll('[data-vote]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('qlub_activity_vote',{p_id:b.dataset.vote,p_answer:b.dataset.a});toast('Réponse enregistrée');activites()}catch(e){b.disabled=false;toast(e.message)}});
+ $('#sgo').onclick=async()=>{const t=$('#sgt').value.trim(),d=$('#sgd').value.trim();$('#sge').textContent='';if(t.length<3){$('#sge').textContent='Décrivez votre idée en quelques mots.';return}
+  $('#sgo').disabled=true;try{await rpc('qlub_activity_suggest',{p_title:t,p_description:d});toast('Merci ! Votre suggestion est envoyée');activites()}catch(e){$('#sge').textContent=e.message;$('#sgo').disabled=false}};
+}
 
 /* ===== parrainage ===== */
 async function parrainage(){const r=await rpc('qlub_referral');const url='https://quelquune.com/devenir-membre/?parrain='+encodeURIComponent(r.code);
@@ -442,6 +472,7 @@ async function parrainage(){const r=await rpc('qlub_referral');const url='https:
  <a class="btn light sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Partager sur WhatsApp</a>
  <a class="btn light sm" href="mailto:?subject=${encodeURIComponent('Je t\'invite à rejoindre The Qlub')}&body=${encodeURIComponent(msg)}">Partager par e-mail</a>
  ${navigator.share?'<button class="btn light sm" id="refshare">Autres applications</button>':''}</div></section>
+ <p class="soft sm sec">Le parrainage suit les règles de la <a class="ulink" href="/charte-du-qlub/">Charte du Qlub</a> et des <a class="ulink" href="/conditions-generales/#cg-parrainage">conditions générales</a>.</p>
  <section class="sec"><div class="sechead"><h2>Vos filleules</h2></div>
  ${f.length?`<ul class="list">${f.map(x=>`<li><b>${esc(x.prenom)}</b> <span class="soft sm">· membre depuis le ${esc(fS(x.since))}${x.active?' · réduction acquise ✓':' · mois offert en cours'}</span></li>`).join('')}</ul>`:'<p class="empty">Aucune filleule pour le moment. Votre première invitation est à un message près.</p>'}</section>
  </div>`;
@@ -465,7 +496,7 @@ async function events(){EV=await rpc('qlub_events');const now=new Date();if(!CAL
   for(let d=1;d<=days;d++){const key=`${y}-${m}-${d}`,es=EV.filter(e=>{const x=new Date(new Date(e.starts_at).toLocaleString('en-US',TZ));return x.getFullYear()===y&&x.getMonth()===m&&x.getDate()===d});
    const today=now.getFullYear()===y&&now.getMonth()===m&&now.getDate()===d;
    h+=`<div class="d${today?' t':''}"><span>${d}</span>${es.map(e=>`<button class="e${e.registered?' mine':''}" data-ev="${esc(e.id)}" title="${esc(e.title)}">${esc(fT(e.starts_at))} ${esc(e.title)}</button>`).join('')}</div>`}
-  $('#cal').innerHTML=h;$('#cal').querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{const e=EV.find(x=>x.id===b.dataset.ev);modal(`<span class="lbl">${e.registered?'Vous êtes inscrite':'Événement du Qlub'}</span><h2 style="margin:6px 0">${esc(e.title)}</h2><p class="soft" style="margin-bottom:14px">${esc(fD(e.starts_at))} · ${esc(fT(e.starts_at))} · en ligne</p>${e.description?`<p style="margin-bottom:14px">${esc(e.description)}</p>`:''}${isNW(e)&&new Date(e.starts_at)>Date.now()?NETW:''}<div style="margin-top:14px">${e.registered?(e.join_url?`<a class="btn" href="${esc(e.join_url)}" target="_blank" rel="noopener">Rejoindre la réunion Zoom</a><p class="sm soft" style="margin-top:8px">ID : ${esc(e.zoom_id||'')} · Code : ${esc(e.zoom_code||'')}</p>`:''):new Date(e.starts_at)>Date.now()?regBlock(e):''}</div>`);bindReg($('#dlg'))})};
+  $('#cal').innerHTML=h;$('#cal').querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{const e=EV.find(x=>x.id===b.dataset.ev);modal(`<span class="lbl">${e.registered?'Vous êtes inscrite':'Événement du Qlub'}</span><h2 style="margin:6px 0">${esc(e.title)}</h2><p class="soft" style="margin-bottom:14px">${esc(fD(e.starts_at))} · ${esc(fT(e.starts_at))} · ${esc(e.location||'en ligne')}</p>${e.description?`<p style="margin-bottom:14px">${esc(e.description)}</p>`:''}${isNW(e)&&new Date(e.starts_at)>Date.now()?NETW:''}<div style="margin-top:14px">${e.registered?(e.join_url?`<a class="btn" href="${esc(e.join_url)}" target="_blank" rel="noopener">Rejoindre la réunion Zoom</a><p class="sm soft" style="margin-top:8px">ID : ${esc(e.zoom_id||'')} · Code : ${esc(e.zoom_code||'')}</p>`:''):new Date(e.starts_at)>Date.now()?regBlock(e):''}</div>`);bindReg($('#dlg'))})};
  $('#cp').onclick=()=>{CALM=new Date(CALM.getFullYear(),CALM.getMonth()-1,1);draw()};$('#cn').onclick=()=>{CALM=new Date(CALM.getFullYear(),CALM.getMonth()+1,1);draw()};draw();bindReg(app)}
 
 /* ===== membres ===== */
@@ -572,7 +603,7 @@ async function settings(){const st={};
  <label class="sw"><input type="checkbox" id="pl" ${ME.newsletter?'checked':''}><span><b>Recevoir la lettre du Qlub par e-mail</b><br><span class="soft sm">Un mercredi sur deux, le résumé des actualités.</span></span></label>
  <p class="err" id="perr" role="alert" style="margin-top:12px"></p><button class="btn" style="margin-top:8px">Enregistrer</button></form>
  <section class="card sec"><h3>Sécurité</h3><p class="soft sm" style="margin:6px 0 12px">Identifiant : ${esc(ME.email)}</p><button class="btn light" id="cpw">Changer mon mot de passe</button></section>
- <section class="card sec"><h3>Mes données personnelles</h3><p class="soft sm" style="margin:6px 0 12px">Vos données sont hébergées en France et ne sont jamais vendues. Vos messages privés ne sont visibles que par vous et votre interlocutrice. <a class="lnk" href="/confidentialite/" target="_blank" rel="noopener">Politique de confidentialité</a></p>
+ <section class="card sec"><h3>Mes données personnelles</h3><p class="soft sm" style="margin:6px 0 12px">Vos données sont hébergées en France et ne sont jamais vendues. Vos messages privés ne sont visibles que par vous et votre interlocutrice. <a class="lnk" href="/confidentialite/" target="_blank" rel="noopener">Politique de confidentialité</a> · <a class="lnk" href="/charte-du-qlub/" target="_blank" rel="noopener">Charte du Qlub</a> · <a class="lnk" href="/conditions-generales/" target="_blank" rel="noopener">Conditions générales</a></p>
  <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn light" id="dexp" type="button">Télécharger mes données</button><button class="btn light" id="ddel" type="button">Demander la suppression de mon compte</button></div></section>
  <p class="sub">Abonnement : factures, carte bancaire et résiliation se gèrent sur Stripe. <a href="https://billing.stripe.com/p/login/28EaEW5cG3h6cLdgRCdQQ00" target="_blank" rel="noopener">Gérer mon abonnement</a></p></div>`;
  bindCity('pc',st);bindSector('ps');
