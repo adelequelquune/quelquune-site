@@ -2375,7 +2375,7 @@ if(EMBED&&!isOpen()){const pb=document.getElementById('prebtn'),pe=document.getE
 /* Parrainage : ?parrain=CODE est gardé sur l'appareil, puis rattaché à l'e-mail au moment de l'adhésion */
 {const RU='https://udglemrdxabpzedqnkml.supabase.co/rest/v1/rpc/',RK='sb_publishable_WO3vCjmobkHBFIIWVC9xyw_xI_xauOB';
  const rp=(f,b)=>fetch(RU+f,{method:'POST',keepalive:true,headers:{apikey:RK,Authorization:'Bearer '+RK,'Content-Type':'application/json'},body:JSON.stringify(b)});
- let code=null;try{const q=new URLSearchParams(location.search).get('parrain');if(q&&/^[A-Za-z]{1,12}-[A-Za-z0-9]{4}$/.test(q)){code=q.toUpperCase();localStorage.setItem('q_parrain',JSON.stringify({c:code,t:Date.now()}))}else{const s=JSON.parse(localStorage.getItem('q_parrain')||'null');if(s&&Date.now()-s.t<60*864e5)code=s.c}}catch(e){}
+ let code=null;try{const q=new URLSearchParams(location.search).get('parrain');if(q&&/^[A-Za-z0-9]{4,24}$/.test(q)){code=q.toUpperCase();localStorage.setItem('q_parrain',JSON.stringify({c:code,t:Date.now()}))}else{const s=JSON.parse(localStorage.getItem('q_parrain')||'null');if(s&&Date.now()-s.t<60*864e5)code=s.c}}catch(e){}
  if(code){rp('qlub_referral_check',{p_code:code}).then(r=>r.json()).then(j=>{if(!j||!j.ok)return;const f=document.getElementById('joinf');if(!f||document.getElementById('jinvite'))return;
   window.QPAR=code;const jmi=document.getElementById('jmail');if(jmi)jmi.dispatchEvent(new Event('input'));
   const d=document.createElement('div');d.id='jinvite';d.setAttribute('role','note');d.style.cssText='margin:0 0 18px;padding:14px 18px;border:1px solid var(--line,#d6c7b0);border-left:3px solid #B18556;border-radius:10px;background:#FCFBF7;line-height:1.5';
